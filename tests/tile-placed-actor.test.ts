@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 
 import { TerrainGrid } from "../src/simulation/terrain";
 import { createActor } from "../src/simulation/actor";
+import { originForMinCorner, tileBounds } from "../src/simulation/grid";
 import {
   createMissionSimulation,
   createMissionState,
@@ -640,5 +641,39 @@ describe("tile-placed actors", () => {
       accepted: false,
       reason: "occupancy-conflict",
     });
+  });
+
+  test("originForMinCorner anchors any rotated footprint at the requested min corner", () => {
+    const lShape = [
+      { x: 1, z: 0 },
+      { x: 2, z: 0 },
+      { x: 3, z: 0 },
+      { x: 1, z: 1 },
+    ];
+    const definition: ActorDefinition = {
+      id: "l-shape",
+      behaviorId: "idle",
+      footprint: {
+        layer: "surface",
+        occupiedTiles: lShape,
+        blocksMovement: true,
+      },
+      placement: { terrainTypeIds: ["plain"], maxSlope: 0.5 },
+    };
+    const minCorner = { x: 9, z: 51 };
+    for (const quarterTurns of [0, 1, 2, 3]) {
+      const origin = originForMinCorner(lShape, minCorner, quarterTurns);
+      const bounds = tileBounds(
+        occupiedTilesFor(
+          {
+            id: "test",
+            definitionId: "l-shape",
+            tilePlacement: { origin, quarterTurns },
+          },
+          definition,
+        ),
+      );
+      expect({ x: bounds.minX, z: bounds.minZ }).toEqual(minCorner);
+    }
   });
 });

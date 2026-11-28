@@ -123,9 +123,9 @@
         "definitionId": "arc-command-center-prototype",
         "owner": "player",
         "worldPosition": { "x": -41, "z": 1 },
-        "facing": 0,
+        "facing": 3.141592653589793,
         "occupancyLayer": "surface",
-        "tilePlacement": { "origin": { "x": 9, "z": 51 }, "quarterTurns": 0 },
+        "tilePlacement": { "origin": { "x": 10, "z": 52 }, "quarterTurns": 2 },
         "headquartersId": "starting-command-center"
       },
       {

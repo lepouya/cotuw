@@ -59,19 +59,19 @@ test("previews, rotates, places, selects, and removes a Command Center", async (
   await expect(canvas).toHaveAttribute("data-placement-status", "valid");
   await expect(canvas).toHaveAttribute("data-tile-placed-actor-count", "0");
   expect(await buildingPreview(page)).toMatchObject({
-    facing: 0,
+    facing: Math.PI,
     transparent: true,
     pickable: false,
   });
-  expect((await buildingPreview(page))!.entranceOffset[2]).toBeCloseTo(0.665);
+  expect((await buildingPreview(page))!.entranceOffset[2]).toBeCloseTo(-0.665);
   await page.locator("#rotate-building").click();
-  await expect(canvas).toHaveAttribute("data-placement-rotation", "1");
+  await expect(canvas).toHaveAttribute("data-placement-rotation", "3");
   expect(await buildingPreview(page)).toMatchObject({
-    facing: Math.PI / 2,
+    facing: (3 * Math.PI) / 2,
     transparent: true,
     pickable: false,
   });
-  expect((await buildingPreview(page))!.entranceOffset[0]).toBeCloseTo(0.665);
+  expect((await buildingPreview(page))!.entranceOffset[0]).toBeCloseTo(-0.665);
   await page.mouse.click(point.x, point.y);
   await expect(canvas).toHaveAttribute("data-tile-placed-actor-count", "1");
   await expect(canvas).toHaveAttribute("data-placement-active", "false");
@@ -81,7 +81,7 @@ test("previews, rotates, places, selects, and removes a Command Center", async (
     "arc-command-center-prototype-1",
   );
   await expect(page.locator("#selection-details")).toHaveText(
-    "Command Center · 2 × 2 · 90°",
+    "Command Center · 2 × 2 · 270°",
   );
   expect(
     await page.evaluate(async () => {
@@ -106,7 +106,7 @@ test("previews, rotates, places, selects, and removes a Command Center", async (
     }),
   ).toMatchObject({
     tiles: 4,
-    facing: Math.PI / 2,
+    facing: (3 * Math.PI) / 2,
     selected: true,
     preview: false,
   });

@@ -227,7 +227,7 @@ for (const mode of ["selection", "placement"] as const) {
     const assertUnchanged = async () => {
       if (mode === "placement") {
         await expect(canvas).toHaveAttribute("data-placement-active", "true");
-        await expect(canvas).toHaveAttribute("data-placement-rotation", "0");
+        await expect(canvas).toHaveAttribute("data-placement-rotation", "2");
       } else
         await expect(canvas).toHaveAttribute("data-selected-actors", selected!);
     };
@@ -267,7 +267,7 @@ for (const mode of ["selection", "placement"] as const) {
     await expect(page.locator(".production-tooltip")).toBeHidden();
     if (mode === "placement") {
       await page.keyboard.press("r");
-      await expect(canvas).toHaveAttribute("data-placement-rotation", "1");
+      await expect(canvas).toHaveAttribute("data-placement-rotation", "3");
     }
     await page.keyboard.press("Escape");
     if (mode === "placement")
@@ -567,6 +567,7 @@ test("the radial menu offers Focus and Follow on units", async ({ page }) => {
   await openWithTrooper(page);
   await openViews(page);
   await page.getByRole("button", { name: "Top-down" }).click();
+  await page.locator("#focus-selection").click();
   const point = await actorPoint(page, "trained-unit-1", [0.85, 0.65, 0.45]);
   expect(point.clear).toBe(true);
   await page.mouse.click(point.x, point.y, { button: "right" });

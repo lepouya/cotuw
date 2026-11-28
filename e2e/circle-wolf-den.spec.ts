@@ -56,10 +56,10 @@ forEachProfile(MOUSE_AND_PHONE_PROFILES, ({ touch, name }) => {
       );
       await activate(page.locator('[data-speed="4"]'), touch);
       await expect(
-        page.locator("#train-circle-cultivator svg"),
+        page.locator("#train-circle-cultivator .actor-portrait"),
       ).toHaveAttribute("data-portrait", "circle-cultivator");
       await expect(
-        page.locator("#build-circle-conservatory svg"),
+        page.locator("#build-circle-conservatory .actor-portrait"),
       ).toHaveAttribute("data-portrait", "circle-conservatory");
       await activate(page.locator("#train-circle-cultivator"), touch);
       await expect(page.locator("#materials-counter")).toHaveText("100");
@@ -187,7 +187,7 @@ forEachProfile(MOUSE_AND_PHONE_PROFILES, ({ touch, name }) => {
 
       await mission.waitForStockpile(100);
       await mission.select("Cultivator");
-      await mission.place("circle-musterhall", 13, 55, {
+      await mission.place("circle-musterhall", 15, 56, {
         completion: "Gather your expedition",
       });
       await cultivate(0, "near-lifebloom");
@@ -279,7 +279,7 @@ test(
     });
     await cultivate();
     await mission.waitForStockpile(100);
-    await mission.place("circle-musterhall", 13, 55, {
+    await mission.place("circle-musterhall", 15, 56, {
       completion: "Gather your expedition",
     });
     await cultivate();
@@ -527,10 +527,9 @@ test(
       return ids;
     });
     for (const id of ids)
-      await expect(page.locator(`#review-${id} svg`)).toHaveAttribute(
-        "data-portrait",
-        id,
-      );
+      await expect(
+        page.locator(`#review-${id} .actor-portrait`),
+      ).toHaveAttribute("data-portrait", id);
     await testInfo.attach("circle-portraits", {
       body: await page
         .locator("#circle-portrait-review")

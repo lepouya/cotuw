@@ -45,7 +45,7 @@ test(
     await page.keyboard.press("KeyW");
     await expect(canvas).toHaveAttribute("data-placement-active", "true");
     await page.keyboard.press("KeyR");
-    await expect(canvas).toHaveAttribute("data-placement-rotation", "1");
+    await expect(canvas).toHaveAttribute("data-placement-rotation", "3");
     await page.keyboard.press("KeyQ");
     await expect(page.locator("#placement-status")).toContainText(
       "Field Barracks",

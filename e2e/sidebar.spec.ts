@@ -280,13 +280,13 @@ test(
     await placeBuilding(page, "build-command-center", 50, 40);
     await expect(page.locator("#panel-selection")).toBeVisible();
     await expect(page.locator("#selection-details")).toHaveText(
-      "Command Center · 2 × 2 · 0°",
+      "Command Center · 2 × 2 · 180°",
     );
     // Selecting a production building opens its training options.
     await placeBuilding(page, "build-barracks", 56, 40);
     await expect(page.locator("#panel-units")).toBeVisible();
     await expect(page.locator("#selection-details")).toHaveText(
-      "Field Barracks · 3 × 2 · 0°",
+      "Field Barracks · 3 × 2 · 180°",
     );
     await page.locator("#open-training").click();
     for (const [index, unit] of ["trooper", "scout", "trooper"].entries()) {
@@ -314,7 +314,7 @@ test(
     ]);
     await page.locator("#tab-units").click();
     await expect(page.locator("#train-scout")).toBeDisabled();
-    const barracks = await terrainPoint(page, 56, 40);
+    const barracks = await terrainPoint(page, 54, 40);
     await page.mouse.click(barracks.x, barracks.y);
     await expect(page.locator("#panel-units")).toBeVisible();
     await expect(page.locator("#train-scout")).toBeEnabled();

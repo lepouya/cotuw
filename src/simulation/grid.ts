@@ -68,6 +68,18 @@ export function tileBounds(tiles: readonly TileCoord[]): TerrainBounds {
   );
 }
 
+/** Origin whose rotated `tiles` place their minimum corner at `minCorner`. */
+export function originForMinCorner(
+  tiles: readonly TileCoord[],
+  minCorner: TileCoord,
+  quarterTurns: number,
+): TileCoord {
+  const { minX, minZ } = tileBounds(
+    tiles.map((offset) => rotateOffset(offset, quarterTurns)),
+  );
+  return { x: minCorner.x - minX, z: minCorner.z - minZ };
+}
+
 /** A tile's identity for sets and maps. */
 export function tileKey({ x, z }: TileCoord): string {
   return `${x},${z}`;

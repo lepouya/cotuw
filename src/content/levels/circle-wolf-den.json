@@ -156,9 +156,9 @@
         "definitionId": "circle-heartgrove",
         "owner": "player",
         "worldPosition": { "x": -40.5, "z": 1.5 },
-        "facing": 0,
+        "facing": 3.141592653589793,
         "occupancyLayer": "surface",
-        "tilePlacement": { "origin": { "x": 9, "z": 51 }, "quarterTurns": 0 },
+        "tilePlacement": { "origin": { "x": 11, "z": 53 }, "quarterTurns": 2 },
         "headquartersId": "starting-heartgrove"
       },
       {

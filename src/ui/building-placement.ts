@@ -19,6 +19,9 @@ import type { MissionSimulation } from "../simulation/mission";
 import type { OwnerView } from "../simulation/owner-view";
 import type { ActorPlacement, PlacementReason } from "../simulation/placement";
 
+/** Face south (-Z) toward the default north-looking camera. */
+export const DEFAULT_PLACEMENT_QUARTER_TURNS = 2;
+
 export type BuildingPlacementControls = {
   rotate?: HTMLButtonElement;
   confirm?: HTMLButtonElement;
@@ -105,7 +108,7 @@ export function createBuildingPlacement(
   let name = buildings[0]?.name ?? "";
   const active = () => tools.active === "placement";
   let faulted = false;
-  let quarterTurns = 0;
+  let quarterTurns = DEFAULT_PLACEMENT_QUARTER_TURNS;
   let origin: TileCoord | undefined;
   let pointer: ScreenPoint | undefined;
   let pendingId: string | undefined;
@@ -230,7 +233,7 @@ export function createBuildingPlacement(
     ({ definition, name } = building);
     origin = undefined;
     pointer = undefined;
-    quarterTurns = 0;
+    quarterTurns = DEFAULT_PLACEMENT_QUARTER_TURNS;
     onStart(building.definition);
     update();
   };
