@@ -4,8 +4,31 @@ import { TerrainMap } from "../map";
 import type { TerrainMapOptions } from "../map";
 import { createScenarioMap } from "../simulation/scenario";
 import type { ScenarioTerrain } from "../simulation/scenario";
-import type { TerrainStyle } from "../content/terrain-style";
+import type {
+  TerrainLayerRule,
+  TerrainStyle,
+  TileType,
+} from "../content/terrain-style";
 import type { TerrainGridOptions, TerrainView } from "../simulation/terrain";
+
+const patchSpan = (scale?: number) =>
+  scale && scale > 0 ? Math.max(1, Math.round(1 / scale)) : 1;
+
+/** Picks one variant per texture-repeat patch; patch (0, 0) keeps `tileType`. */
+function pickVariant(
+  rule: TerrainLayerRule,
+  primary: TileType | undefined,
+  x: number,
+  z: number,
+): string {
+  if (!rule.variants?.length) return rule.tileType;
+  const px = Math.floor(x / patchSpan(primary?.graphics?.scale?.u));
+  const pz = Math.floor(z / patchSpan(primary?.graphics?.scale?.v));
+  const hash = Math.imul(px, 0x27d4eb2d) ^ Math.imul(pz, 0x165667b1);
+  const mixed = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b) >>> 0;
+  const index = mixed % (rule.variants.length + 1);
+  return index === 0 ? rule.tileType : rule.variants[index - 1]!;
+}
 
 /** Builds each tile's layers from its terrain type, so saved terrain keeps its look. */
 export function terrainLayers(
@@ -33,7 +56,9 @@ export function terrainLayers(
 
       return [
         {
-          type: tileTypes.get(rule.tileType),
+          type: tileTypes.get(
+            pickVariant(rule, tileTypes.get(rule.tileType), x, z),
+          ),
           color: new Color4(
             red + tint,
             green + tint,

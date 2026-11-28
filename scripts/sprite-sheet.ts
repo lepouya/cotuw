@@ -132,6 +132,89 @@ export function minimapColor(png: PNG): Rgba {
   ];
 }
 
+/** Toward the upper left and above, matching the sun's usual screen side. */
+export const TERRAIN_LIGHT = [-0.45, -0.55, 0.7].map(
+  (value, _, all) => value / Math.hypot(...all),
+);
+
+/**
+ * Seeded, periodic gradient noise, roughly within ±0.7. Unlike value noise it
+ * shows no blocks along its grid.
+ */
+export function gradientNoise(period: number, seed: number, cells: number) {
+  const random = seededRandom(seed);
+  const gradients = Array.from({ length: cells * cells }, () => {
+    const angle = random() * Math.PI * 2;
+    return [Math.cos(angle), Math.sin(angle)] as const;
+  });
+  const fade = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+  return (x: number, y: number) => {
+    const u = (x / period) * cells;
+    const v = (y / period) * cells;
+    const ix = Math.floor(u);
+    const iy = Math.floor(v);
+    const fx = u - ix;
+    const fy = v - iy;
+    const dot = (cx: number, cy: number) => {
+      const [gx, gy] =
+        gradients[wrap(iy + cy, cells) * cells + wrap(ix + cx, cells)]!;
+      return gx * (fx - cx) + gy * (fy - cy);
+    };
+    const tx = fade(fx);
+    return mix(
+      mix(dot(0, 0), dot(1, 0), tx),
+      mix(dot(0, 1), dot(1, 1), tx),
+      fade(fy),
+    );
+  };
+}
+
+/** Octaves of gradient noise, each with twice the cells and half the weight. */
+export function fractalNoise(
+  period: number,
+  seed: number,
+  cells: number,
+  octaves: number,
+) {
+  const layers = Array.from({ length: octaves }, (_, octave) =>
+    gradientNoise(period, seed + octave, cells * 2 ** octave),
+  );
+  return (x: number, y: number) =>
+    layers.reduce((sum, layer, octave) => sum + layer(x, y) / 2 ** octave, 0);
+}
+
+/** Evaluates a periodic heightfield once into a flat buffer for fast shading. */
+export function sampleHeight(
+  period: number,
+  height: (x: number, y: number) => number,
+): Float32Array {
+  const map = new Float32Array(period * period);
+  for (let y = 0; y < period; y++)
+    for (let x = 0; x < period; x++) map[y * period + x] = height(x, y);
+  return map;
+}
+
+/** Directional lighting from a sampled periodic heightfield's normal. */
+export function shadeHeight(
+  map: Float32Array,
+  period: number,
+  x: number,
+  y: number,
+  step: number,
+  relief: number,
+): number {
+  const at = (px: number, py: number) =>
+    map[wrap(py, period) * period + wrap(px, period)]!;
+  const dx = (at(x + step, y) - at(x - step, y)) * relief;
+  const dy = (at(x, y + step) - at(x, y - step)) * relief;
+  const inv = 1 / Math.hypot(dx, dy, 1);
+  return Math.max(
+    0,
+    (-dx * TERRAIN_LIGHT[0]! - dy * TERRAIN_LIGHT[1]! + TERRAIN_LIGHT[2]!) *
+      inv,
+  );
+}
+
 /** A repeatable pseudo-random sequence in [0, 1), so reruns match. */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;

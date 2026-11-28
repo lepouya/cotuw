@@ -313,6 +313,20 @@ describe("content packs", () => {
     const waterAlpha = (x: number) =>
       layers(x, 0, map.terrainAt(x, 0), map)[1].color.a;
     expect(waterAlpha(2)).toBeLessThan(waterAlpha(6));
+    const plain = new TerrainGrid({
+      width: 24,
+      height: 24,
+      tileSize: 1,
+      terrainTypeIds: ["plain"],
+    });
+    const sparseVariants = new Set<string>();
+    for (let z = 0; z < 24; z += 4)
+      for (let x = 0; x < 24; x += 4)
+        for (const { type } of layers(x, z, plain.terrainAt(x, z), plain))
+          if (type?.id.startsWith("grass-sparse")) sparseVariants.add(type.id);
+    expect(sparseVariants).toEqual(
+      new Set(["grass-sparse", "grass-sparse-b", "grass-sparse-c"]),
+    );
   });
 });
 
@@ -323,6 +337,13 @@ test.each([
       pack.terrain.tileTypes.grass.graphics.clip = ["grass-sway"];
     },
     "graphics",
+  ],
+  [
+    "unknown terrain layer variant",
+    (pack: any) => {
+      pack.terrain.layers.plain[2].variants = ["missing-grass"];
+    },
+    "variants",
   ],
   [
     "missing lighting",

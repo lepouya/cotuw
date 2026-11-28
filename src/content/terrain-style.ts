@@ -51,8 +51,10 @@ export type TileType = {
 };
 
 /** One visual layer that tiles of a terrain type carry. */
-type TerrainLayerRule = {
+export type TerrainLayerRule = {
   tileType: string;
+  /** Alternate tile types picked deterministically by patch to break repeats. */
+  variants?: readonly string[];
   color: [number, number, number, number];
   /** Layer tint and opacity on scenery outside the playable mask. */
   sceneryColor?: TerrainLayerRule["color"];
@@ -149,6 +151,15 @@ export function validateTerrainStyle(
         throw invalid(
           `styles ${typeId} with unknown tile type "${rule?.tileType}"`,
         );
+      if (
+        rule.variants !== undefined &&
+        (!Array.isArray(rule.variants) ||
+          rule.variants.some(
+            (variant: unknown) =>
+              !isId(variant) || !hasOwn(style.tileTypes, variant),
+          ))
+      )
+        throw invalid(`styles ${typeId} with invalid tile type variants`);
       if (
         !isRgba(rule.color) ||
         (rule.sceneryColor !== undefined && !isRgba(rule.sceneryColor)) ||

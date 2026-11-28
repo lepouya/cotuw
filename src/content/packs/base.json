@@ -2339,7 +2339,7 @@
         "graphics": {
           "url": "assets/terrain/dirt.png",
           "hasAlpha": false,
-          "minimapColor": [0.504, 0.413, 0.31, 1],
+          "minimapColor": [0.524, 0.434, 0.33, 1],
           "scale": {
             "u": 0.125,
             "v": 0.125
@@ -2404,7 +2404,7 @@
             "u": 0.25,
             "v": 0.25
           },
-          "minimapColor": [0.32, 0.392, 0.21, 0.503]
+          "minimapColor": [0.24, 0.34, 0.204, 0.701]
         },
         "slopeFade": {
           "start": 0.5,
@@ -2426,7 +2426,51 @@
             "u": 0.25,
             "v": 0.25
           },
-          "minimapColor": [0.345, 0.394, 0.217, 0.222]
+          "minimapColor": [0.248, 0.345, 0.208, 0.156]
+        },
+        "slopeFade": {
+          "start": 0.5,
+          "end": 1.25
+        }
+      },
+      "grass-sparse-b": {
+        "slot": 4,
+        "featherEdges": true,
+        "graphics": {
+          "url": "assets/terrain/grass-sparse-b.png",
+          "clip": "grass-sway",
+          "clipPhase": {
+            "u": 0.09,
+            "v": 0.035
+          },
+          "hasAlpha": true,
+          "scale": {
+            "u": 0.25,
+            "v": 0.25
+          },
+          "minimapColor": [0.251, 0.346, 0.208, 0.123]
+        },
+        "slopeFade": {
+          "start": 0.5,
+          "end": 1.25
+        }
+      },
+      "grass-sparse-c": {
+        "slot": 4,
+        "featherEdges": true,
+        "graphics": {
+          "url": "assets/terrain/grass-sparse-c.png",
+          "clip": "grass-sway",
+          "clipPhase": {
+            "u": 0.09,
+            "v": 0.035
+          },
+          "hasAlpha": true,
+          "scale": {
+            "u": 0.25,
+            "v": 0.25
+          },
+          "minimapColor": [0.245, 0.345, 0.208, 0.2]
         },
         "slopeFade": {
           "start": 0.5,
@@ -2442,7 +2486,7 @@
             "u": 0.25,
             "v": 0.25
           },
-          "minimapColor": [0.407, 0.425, 0.415, 1]
+          "minimapColor": [0.485, 0.494, 0.476, 1]
         },
         "slopeFade": {
           "start": 1.4,
@@ -2469,6 +2513,7 @@
         },
         {
           "tileType": "grass-sparse",
+          "variants": ["grass-sparse-b", "grass-sparse-c"],
           "color": [0.91, 1.14, 0.93, 1]
         },
         {

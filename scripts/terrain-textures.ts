@@ -3,22 +3,35 @@ import {
   clamp,
   createFrame,
   drawDisc,
+  fractalNoise as periodicFractalNoise,
+  gradientNoise as periodicGradientNoise,
   mix,
   mixRgba,
   packSheet,
+  sampleHeight as periodicSampleHeight,
   seededRandom,
+  shadeHeight as periodicShadeHeight,
   smoothstep,
-  wrap,
+  TERRAIN_LIGHT as LIGHT,
 } from "./sprite-sheet.ts";
 
 import type { PNG } from "pngjs";
 import type { Frame, Rgba } from "./sprite-sheet.ts";
 
 const PERIOD = 1023;
-/** Toward the upper left and above, matching the sun's usual screen side. */
-const LIGHT = [-0.45, -0.55, 0.7].map(
-  (value, _, all) => value / Math.hypot(...all),
-);
+const gradientNoise = (seed: number, cells: number) =>
+  periodicGradientNoise(PERIOD, seed, cells);
+const fractalNoise = (seed: number, cells: number, octaves: number) =>
+  periodicFractalNoise(PERIOD, seed, cells, octaves);
+const sampleHeight = (height: (x: number, y: number) => number) =>
+  periodicSampleHeight(PERIOD, height);
+const shadeHeight = (
+  map: Float32Array,
+  x: number,
+  y: number,
+  step: number,
+  relief: number,
+) => periodicShadeHeight(map, PERIOD, x, y, step, relief);
 
 /** Seeded, periodic value noise with smooth interpolation between samples. */
 function valueNoise(seed: number, cells: number) {
@@ -38,47 +51,6 @@ function valueNoise(seed: number, cells: number) {
       ty,
     );
   };
-}
-
-/**
- * Seeded, periodic gradient noise, roughly within ±0.7. Unlike value noise it
- * shows no blocks along its grid.
- */
-function gradientNoise(seed: number, cells: number) {
-  const random = seededRandom(seed);
-  const gradients = Array.from({ length: cells * cells }, () => {
-    const angle = random() * Math.PI * 2;
-    return [Math.cos(angle), Math.sin(angle)] as const;
-  });
-  const fade = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-  return (x: number, y: number) => {
-    const u = (x / PERIOD) * cells;
-    const v = (y / PERIOD) * cells;
-    const ix = Math.floor(u);
-    const iy = Math.floor(v);
-    const fx = u - ix;
-    const fy = v - iy;
-    const dot = (cx: number, cy: number) => {
-      const [gx, gy] =
-        gradients[wrap(iy + cy, cells) * cells + wrap(ix + cx, cells)]!;
-      return gx * (fx - cx) + gy * (fy - cy);
-    };
-    const tx = fade(fx);
-    return mix(
-      mix(dot(0, 0), dot(1, 0), tx),
-      mix(dot(0, 1), dot(1, 1), tx),
-      fade(fy),
-    );
-  };
-}
-
-/** Octaves of gradient noise, each with twice the cells and half the weight. */
-function fractalNoise(seed: number, cells: number, octaves: number) {
-  const layers = Array.from({ length: octaves }, (_, octave) =>
-    gradientNoise(seed + octave, cells * 2 ** octave),
-  );
-  return (x: number, y: number) =>
-    layers.reduce((sum, layer, octave) => sum + layer(x, y) / 2 ** octave, 0);
 }
 
 /** Offsets coordinates by smooth noise so features wander instead of lining up. */
@@ -177,39 +149,66 @@ function drawStone(
     }
 }
 
+/** Octaves of ridged noise (`1 - |n|`) for sharp rock strata and earth clods. */
+function ridgedNoise(seed: number, cells: number, octaves: number) {
+  const layers = Array.from({ length: octaves }, (_, octave) =>
+    gradientNoise(seed + octave * 7, cells * 2 ** octave),
+  );
+  return (x: number, y: number) => {
+    let sum = 0;
+    let weight = 0.55;
+    let total = 0;
+    for (const layer of layers) {
+      const ridge = 1 - Math.min(1, Math.abs(layer(x, y)) * 1.45);
+      sum += ridge * ridge * weight;
+      total += weight;
+      weight *= 0.52;
+    }
+    return sum / total;
+  };
+}
+
 function dirt(frame: Frame) {
-  const warped = warp(0xd1a0, 90);
-  const soil = fractalNoise(0xd171, 6, 6);
-  const damp = fractalNoise(0xda40, 6, 3);
+  const warped = warp(0xd1a0, 75);
+  const broad = fractalNoise(0xd171, 5, 5);
+  const clods = ridgedNoise(0xd177, 12, 4);
+  const grit = fractalNoise(0xd179, 44, 3);
+  const damp = fractalNoise(0xda40, 4, 3);
   const grain = seededRandom(0xd17);
+  const heights = sampleHeight((x, y) => {
+    const [wx, wy] = warped(x, y);
+    return broad(wx, wy) * 0.45 + clods(wx, wy) * 0.4 + grit(x, y) * 0.28;
+  });
   fill(frame, (x, y) => {
-    const shade = soil(...warped(x, y)) * 0.19 + (grain() - 0.5) * 0.08;
-    const wet = smoothstep(-0.09, 0.38, damp(x, y)) * 0.5;
-    const tone = 1 + shade;
-    return mixRgba(
-      [0.53 * tone, 0.432 * tone, 0.322 * tone, 1],
-      [0.38, 0.323, 0.25, 1],
-      wet,
-    );
+    const [wx, wy] = warped(x, y);
+    const h = heights[y * PERIOD + x]!;
+    const lit = shadeHeight(heights, x, y, 2, 3.2);
+    const wet = smoothstep(-0.08, 0.36, damp(wx, wy)) * 0.48;
+    const fine = (grain() - 0.5) * 0.065;
+    const tone = 0.72 + lit * 0.44 + (h - 0.2) * 0.24 + fine;
+    const dry: Rgba = [0.54 * tone, 0.445 * tone, 0.335 * tone, 1];
+    const moist: Rgba = [0.365 * tone, 0.315 * tone, 0.255 * tone, 1];
+    return mixRgba(dry, moist, wet);
   });
   const scatter = seededRandom(0x570e);
-  for (let fleck = 0; fleck < 1600; fleck++) {
-    const shade = scatter() * 0.15;
-    drawDisc(frame, scatter() * PERIOD, scatter() * PERIOD, 0.5 + scatter(), [
-      0.42 + shade,
-      0.36 + shade,
-      0.28 + shade,
-      0.35,
-    ]);
+  for (let fleck = 0; fleck < 2400; fleck++) {
+    const shade = scatter() * 0.16;
+    drawDisc(
+      frame,
+      scatter() * PERIOD,
+      scatter() * PERIOD,
+      0.5 + scatter() * 1.4,
+      [0.36 + shade, 0.31 + shade, 0.24 + shade, 0.38],
+    );
   }
-  for (let pebble = 0; pebble < 970; pebble++) {
-    const shade = scatter() * 0.12;
+  for (let pebble = 0; pebble < 1100; pebble++) {
+    const shade = scatter() * 0.14;
     drawStone(
       frame,
       scatter() * PERIOD,
       scatter() * PERIOD,
-      1 + scatter() ** 3 * 3.8,
-      [0.43 + shade, 0.38 + shade, 0.31 + shade, 0.82],
+      1 + scatter() ** 3 * 4.2,
+      [0.44 + shade, 0.4 + shade, 0.34 + shade, 0.82],
       scatter,
     );
   }
@@ -263,90 +262,40 @@ function clutter(frame: Frame) {
     stone(scatter() * PERIOD, scatter() * PERIOD, 1.5 + scatter() ** 2 * 5);
 }
 
-/**
- * Seeded, periodic cellular noise with one jittered point per cell. Returns
- * the nearest point's index and the pixel gap between the nearest two, which
- * narrows to zero along the borders between cells.
- */
-function cellularNoise(seed: number, cells: number) {
-  const random = seededRandom(seed);
-  const size = PERIOD / cells;
-  const points = Array.from(
-    { length: cells * cells },
-    () => [0.15 + random() * 0.7, 0.15 + random() * 0.7] as const,
-  );
-  return (x: number, y: number) => {
-    const ix = Math.floor(x / size);
-    const iy = Math.floor(y / size);
-    let nearest = Infinity;
-    let second = Infinity;
-    let cell = 0;
-    for (let oy = -1; oy <= 1; oy++)
-      for (let ox = -1; ox <= 1; ox++) {
-        const index = wrap(iy + oy, cells) * cells + wrap(ix + ox, cells);
-        const [px, py] = points[index]!;
-        const distance = Math.hypot(
-          (ix + ox + px) * size - x,
-          (iy + oy + py) * size - y,
-        );
-        if (distance < nearest) {
-          second = nearest;
-          nearest = distance;
-          cell = index;
-        } else if (distance < second) second = distance;
-      }
-    return { cell, gap: second - nearest };
-  };
-}
-
-/** Angular stone plates split by cracks, with lichen, for steep ground. */
+/** Fractured alpine slate and granite strata with moss crevices, for steep ground. */
 function rock(frame: Frame) {
-  const warped = warp(0x70c0, 70);
-  const detail = fractalNoise(0x70c2, 8, 5);
-  const plates = cellularNoise(0x70c3, 9);
-  const chips = cellularNoise(0x70c4, 23);
-  const tilt = seededRandom(0x70c6);
-  // Each plate faces its own way, so light picks out the facets.
-  const facets = Array.from({ length: 23 * 23 }, () => {
-    const angle = tilt() * Math.PI * 2;
-    const lean = 0.25 + tilt() * 0.35;
-    return (
-      Math.sin(lean) *
-        (Math.cos(angle) * LIGHT[0]! + Math.sin(angle) * LIGHT[1]!) +
-      Math.cos(lean) * LIGHT[2]!
-    );
-  });
+  const warped = warp(0x70c0, 65);
+  const strata = ridgedNoise(0x70c1, 4, 5);
+  const fracture = ridgedNoise(0x70c3, 12, 4);
+  const detail = fractalNoise(0x70c2, 16, 4);
+  const mossNoise = fractalNoise(0x70c8, 7, 3);
   const grain = seededRandom(0x70c5);
+  const heights = sampleHeight((x, y) => {
+    const [wx, wy] = warped(x, y);
+    // Anisotropic strata bands cross-cut by jagged fractures (integer multipliers keep tiling seamless).
+    const band = strata(wx, wy * 2);
+    const shelf =
+      Math.floor(band * 5) / 5 + (band * 5 - Math.floor(band * 5)) ** 1.6 / 5;
+    return shelf * 0.56 + fracture(wx, wy) * 0.34 + detail(x, y) * 0.24;
+  });
   fill(frame, (x, y) => {
     const [wx, wy] = warped(x, y);
-    const plate = plates(wx, wy * 2);
-    const chip = chips(wx, wy * 2);
-    const facet = facets[plate.cell]! * 0.75 + facets[chip.cell]! * 0.25;
-    const shade =
-      (facet - 0.75) * 0.62 + detail(x, y) * 0.22 + (grain() - 0.5) * 0.06;
-    const crack = Math.max(
-      (1 - smoothstep(0.5, 5, plate.gap)) * 0.54,
-      (1 - smoothstep(0, 1.8, chip.gap)) * 0.14,
-    );
-    // A lit lip along the upper side of each crack.
-    const lip =
-      smoothstep(4, 7, plate.gap) * (1 - smoothstep(8, 13, plate.gap));
-    const light = (1 + shade + lip * 0.075) * (1 - crack);
-    return [0.45 * light, 0.47 * light, 0.46 * light, 1];
+    const h = heights[y * PERIOD + x]!;
+    const lit = shadeHeight(heights, x, y, 2, 5.2);
+    const crevice = smoothstep(0.32, 0.14, h) * 0.34;
+    const speckle = (grain() - 0.5) * 0.065;
+    const tone =
+      (0.62 + lit * 0.54 + (h - 0.45) * 0.36 + speckle) * (1 - crevice);
+    // Cool twilight alpine slate in shadows, slightly warmer granite on ridges.
+    const cool: Rgba = [0.35 * tone, 0.4 * tone, 0.44 * tone, 1];
+    const warm: Rgba = [0.54 * tone, 0.53 * tone, 0.49 * tone, 1];
+    const base = mixRgba(cool, warm, smoothstep(0.35, 0.85, lit));
+    const moss =
+      smoothstep(0.18, 0.45, mossNoise(wx, wy)) *
+      smoothstep(0.55, 0.22, h) *
+      0.55;
+    return mixRgba(base, [0.33 * tone, 0.42 * tone, 0.3 * tone, 1], moss);
   });
-  const scatter = seededRandom(0x11c4);
-  for (let patch = 0; patch < 90; patch++) {
-    const x = scatter() * PERIOD;
-    const y = scatter() * PERIOD;
-    for (let spot = 0; spot < 8; spot++)
-      drawDisc(
-        frame,
-        x + (scatter() - 0.5) * 18,
-        y + (scatter() - 0.5) * 18,
-        1 + scatter() * 2.5,
-        [0.46 + scatter() * 0.1, 0.49, 0.33, 0.43],
-      );
-  }
 }
 
 const BUILDERS = { dirt, water, clutter, rock };
