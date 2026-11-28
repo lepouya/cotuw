@@ -80,10 +80,13 @@ fieldset.setup-choices {
   background: linear-gradient(115deg, #41543b, #26382e);
 }
 
-.faction-choices .actor-portrait {
+.faction-choices .faction-art {
+  display: block;
   width: 100%;
   height: auto;
-  grid-row: auto;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  object-fit: cover;
 }
 
 .setup-faction-text {

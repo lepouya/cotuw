@@ -1,5 +1,6 @@
 import { DIFFICULTIES, DIFFICULTY_IDS } from "../simulation/mission-setup";
-import { createPortrait } from "./actor-portrait";
+import arcFactionArt from "./art/faction-arc.jpg";
+import circleFactionArt from "./art/faction-circle.jpg";
 import { createElement, mountFeature } from "./dom";
 import markup from "./mission-setup.html?raw";
 import "./mission-setup.css";
@@ -79,8 +80,17 @@ export function createMissionSetup(
       ],
       describeFactions,
     );
-    element("choose-arc").prepend(createPortrait("headquarters"));
-    element("choose-circle").prepend(createPortrait("circle-heartgrove"));
+    const factionArt = (src: string) =>
+      createElement("img", {
+        class: "faction-art",
+        src,
+        alt: "",
+        "aria-hidden": "true",
+        width: "512",
+        height: "512",
+      });
+    element("choose-arc").prepend(factionArt(arcFactionArt));
+    element("choose-circle").prepend(factionArt(circleFactionArt));
     group("faction", [
       { id: "arc", button: element("choose-arc") },
       { id: "circle", button: element("choose-circle") },
