@@ -316,7 +316,7 @@ function harvesterLoop(target: Mix, drilling: boolean) {
     frequency:
       Math.round(
         ((drilling ? 160 : 25) + (next() + 1) * (drilling ? 1100 : 240)) *
-        seconds,
+          seconds,
       ) / seconds,
     phase: next() * Math.PI,
   }));
@@ -337,7 +337,7 @@ function harvesterLoop(target: Mix, drilling: boolean) {
     const motor = Math.sin(TAU * 52 * t + 0.2 * sine(6, t));
     return (
       (0.72 + 0.1 * sine(2, t) + 0.08 * sine(7, t)) *
-      (0.48 * motor + 0.18 * sine(104, t) + 0.07 * sine(208, t)) +
+        (0.48 * motor + 0.18 * sine(104, t) + 0.07 * sine(208, t)) +
       0.025 * texture
     );
   });
@@ -544,7 +544,7 @@ const SOUND_RECIPES: Record<SoundId, (target: Mix) => void> = {
       (t) =>
         0.12 * sine(72, t) +
         (0.5 + 0.5 * Math.cos(TAU * 2 * t)) ** 8 *
-        (0.45 * sine(240, t) + 0.2 * sine(690, t) + 0.1 * sine(1110, t)),
+          (0.45 * sine(240, t) + 0.2 * sine(690, t) + 0.1 * sine(1110, t)),
     );
   },
   "command-accepted": (target) => {
@@ -1099,19 +1099,19 @@ Play scene mixes or individual loops and cues to compare timing and headroom.</p
 <div class="scenes" role="group" aria-label="Scene audition presets">
 <button type="button" id="stop">Stop all</button>
 ${Object.entries(AUDITION_SCENES)
-      .map(
-        ([id, { label }]) =>
-          `<button type="button" data-scene="${id}">Scene: ${escapeHtml(label)}</button>`,
-      )
-      .join("\n")}
+  .map(
+    ([id, { label }]) =>
+      `<button type="button" data-scene="${id}">Scene: ${escapeHtml(label)}</button>`,
+  )
+  .join("\n")}
 </div>
 <p id="status" role="status"></p>
 <h2>Background music</h2><section>${entries("music", Object.entries(MUSIC_ASSETS))}</section>
 <h2>Machinery loops</h2><section>${entries("machine", sounds.filter(loops))}</section>
 <h2>Gameplay cues</h2><section>${entries(
-        "cue",
-        sounds.filter((sound) => !loops(sound)),
-      )}</section>
+    "cue",
+    sounds.filter((sound) => !loops(sound)),
+  )}</section>
 <script>
 const players = [...document.querySelectorAll('audio')];
 const scenePlaying = new Set();
@@ -1138,10 +1138,10 @@ const playAudio = (el, fromScene = false) => {
   });
 };
 const SCENES = ${JSON.stringify(
-        Object.fromEntries(
-          Object.entries(AUDITION_SCENES).map(([id, { steps }]) => [id, steps]),
-        ),
-      )};
+    Object.fromEntries(
+      Object.entries(AUDITION_SCENES).map(([id, { steps }]) => [id, steps]),
+    ),
+  )};
 for (const button of document.querySelectorAll('[data-play]')) {
   button.addEventListener('click', () => {
     clearScene();
