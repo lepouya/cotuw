@@ -1273,8 +1273,8 @@ test("selling a support bridge pauses production and rebuilding restores it", as
   page,
 }, testInfo) => {
   await controlledOpening(page, { materials: 500 });
-  await place(page, "#build-barracks", 17, 51);
-  await place(page, "#build-barracks", 23, 51);
+  await place(page, "#build-barracks", 19, 52);
+  await place(page, "#build-barracks", 25, 52);
   const [bridgeId, remoteId] = await page.evaluate(() =>
     window.sessionHarness.view.simulation.actors
       .filter((actor) => actor.definitionId === "arc-field-barracks")
@@ -1327,7 +1327,7 @@ test("selling a support bridge pauses production and rebuilding restores it", as
     ),
   ).toBe(true);
   await attachScreenshot(page, testInfo, "disconnected-network");
-  await place(page, "#build-barracks", 17, 51);
+  await place(page, "#build-barracks", 19, 52);
   await advance(page, 5);
   await expect(page.locator("#unit-roster button")).toHaveCount(1);
   await expect(networkAlerts.first()).toHaveText("• 1 building reconnected");
@@ -1339,8 +1339,8 @@ test("selling a support bridge pauses production and rebuilding restores it", as
     const simulation = window.sessionHarness.view.simulation;
     const replacement = simulation.actors.find(
       (actor) =>
-        actor.tilePlacement?.origin.x === 17 &&
-        actor.tilePlacement.origin.z === 51,
+        actor.tilePlacement?.origin.x === 19 &&
+        actor.tilePlacement.origin.z === 52,
     )!;
     const backup = createTilePlacedActor(
       prototypeTerrainMap(),

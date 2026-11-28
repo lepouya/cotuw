@@ -15,7 +15,7 @@ export function createRepairBadge(
   // Local screen-up clearance also separates the badge in top-down views.
   const icon = new TransformNode(`${name}-icon`, scene);
   icon.parent = root;
-  icon.position.y = 0.85;
+  icon.position.y = 1.05;
   const material = (part: string, color: Color3) =>
     shared(`repair-${part}`, (value) => {
       value.emissiveColor = color;
