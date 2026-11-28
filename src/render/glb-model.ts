@@ -11,6 +11,7 @@ import { RegisterSceneLoaderPlugin } from "@babylonjs/core/Loading/sceneLoader.j
 import { GLTFFileLoaderMetadata } from "@babylonjs/loaders/glTF/glTFFileLoader.metadata.js";
 
 import { validateModelGraphics } from "../content/presentation";
+import { applyModelSurfaceTextures } from "./model-textures";
 import type { ModelGraphics } from "../content/presentation";
 
 import type { AssetContainer, Material, Scene } from "@babylonjs/core";
@@ -84,7 +85,9 @@ export async function loadContainer<T>(
     pluginOptions: { gltf: { createInstances: false } },
   });
   try {
-    return { assets, prepared: prepare(assets) };
+    const prepared = prepare(assets);
+    void applyModelSurfaceTextures(scene, assets.meshes);
+    return { assets, prepared };
   } catch (error) {
     assets.dispose();
     throw error;

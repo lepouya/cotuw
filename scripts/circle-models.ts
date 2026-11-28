@@ -1030,7 +1030,7 @@ function buildCircleStructure(scene: Scene, name: CircleStructureId) {
   const plates: Plate[] = [];
   const stem: FrameContext["stem"] = (id, points, radius, material = wood) => {
     if (id.startsWith("growth-ribs")) ribs.push({ points, radius });
-    return place(tube(scene, `${name}-${id}`, points, radius, 7), {
+    return place(tube(scene, `${name}-${id}`, points, radius, 12), {
       parent: root,
       material,
     });
@@ -1048,7 +1048,7 @@ function buildCircleStructure(scene: Scene, name: CircleStructureId) {
         ? leafBlade(scene, meshName)
         : MeshBuilder.CreateSphere(
             meshName,
-            { diameter: 1, segments: 6 },
+            { diameter: 1, segments: 10 },
             scene,
           ),
       { parent: root, material, position, scaling: size },

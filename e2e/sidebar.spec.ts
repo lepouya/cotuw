@@ -182,9 +182,9 @@ test(`ARC building cards show distinct role portraits ${WEBKIT}`, async ({
     const card = page.locator(".production-card", {
       has: page.locator(`#${button}`),
     });
-    const image = card.locator("svg");
+    const image = card.locator(".actor-portrait");
     await expect(image).toHaveAttribute("data-portrait", portrait);
-    art.push(await image.innerHTML());
+    art.push((await image.getAttribute("src")) ?? (await image.innerHTML()));
   }
   expect(new Set(art).size).toBe(portraits.length);
   await page
