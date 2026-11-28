@@ -289,6 +289,12 @@ test(
         ),
       ),
     ).toEqual([]);
+    const missionMusic = await page.evaluate(() =>
+      window.audioStarts.findIndex(
+        (voice) => voice.loop && voice.duration === 48 && !voice.stopped,
+      ),
+    );
+    expect(missionMusic).toBeGreaterThanOrEqual(0);
     expect(
       await page.evaluate(() =>
         window.audioStarts.filter(
@@ -298,10 +304,27 @@ test(
     ).toHaveLength(1);
     await page.locator("#exit-mission").click();
     expect(
+      await page.evaluate(
+        (index) => window.audioStarts[index]!.stopped,
+        missionMusic,
+      ),
+    ).toBe(true);
+    expect(
       await page.evaluate(() =>
-        window.audioStarts.filter((voice) => voice.loop && !voice.stopped),
+        window.audioStarts.filter(
+          (voice) => voice.loop && voice.duration !== 48 && !voice.stopped,
+        ),
       ),
     ).toEqual([]);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.audioStarts.filter(
+            (voice) => voice.loop && voice.duration === 48 && !voice.stopped,
+          ),
+        ),
+      )
+      .toHaveLength(1);
   },
 );
 

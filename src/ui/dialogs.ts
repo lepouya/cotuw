@@ -53,6 +53,8 @@ type DialogOptions = SaveOperations & {
   exitToTitle: () => Promise<void>;
   showTitle: () => void;
   quit: () => Promise<void>;
+  /** Selects the title theme (undefined) or a faction preview theme in setup. */
+  onMenuTheme?: (faction?: string) => void;
 };
 type Panel = "actions" | "save" | "load" | "options" | "setup";
 
@@ -128,6 +130,10 @@ function bindDialogs(
     createMissionSetup(element("setup-panel"), {
       start: options.start,
       back,
+      onSelectFaction: (faction) => {
+        if (panel === "setup" && view?.mode === "home")
+          options.onMenuTheme?.(faction);
+      },
     }),
   );
   /** Each panel's exclusive content, opening focus, and replacement text. */
@@ -241,6 +247,9 @@ function bindDialogs(
       panels[next].description ?? view?.description ?? "";
     description.hidden = !description.textContent;
     summary.content.hidden = next !== "actions" || !view?.summary;
+    // Keep the title overture playing on setup entry until the player picks a faction.
+    if (view?.mode === "home" && next !== "setup")
+      options.onMenuTheme?.(undefined);
     syncAvailability();
     focusPanel();
   };

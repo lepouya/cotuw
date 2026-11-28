@@ -2746,6 +2746,10 @@
         "url": "assets/audio/living-hit.wav",
         "loop": false
       },
+      "citadels-theme": {
+        "url": "assets/audio/citadels-theme.wav",
+        "loop": true
+      },
       "circle-frontier": {
         "url": "assets/audio/circle-frontier.wav",
         "loop": true
@@ -2917,6 +2921,13 @@
         "voices": 4,
         "priority": 1,
         "range": 45
+      },
+      "citadels-theme": {
+        "clips": ["citadels-theme"],
+        "gain": 0.85,
+        "cooldown": 0,
+        "voices": 1,
+        "priority": 0
       },
       "circle-frontier": {
         "clips": ["circle-frontier"],
@@ -3239,6 +3250,7 @@
       }
     },
     "music": {
+      "title": "citadels-theme",
       "default": "unquiet-frontier",
       "combat": "beneath-the-ridge",
       "holdSeconds": 8,

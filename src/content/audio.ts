@@ -37,6 +37,8 @@ export type AudioBindings = {
 };
 
 type MusicArrangement = {
+  /** Looping theme for the title screen or a faction's campaign navigation. */
+  title?: string;
   default: string;
   combat?: string;
   /** The loops share a duration and musical timeline. */
@@ -84,6 +86,21 @@ export function musicForFaction(
 ): MusicArrangement | undefined {
   const music = audio?.music;
   return factionEntry(music?.factions, faction) ?? music;
+}
+
+/**
+ * Menu and campaign navigation music cue. With no faction, returns the shared
+ * title theme; with a faction, returns that faction's title or exploration cue.
+ */
+export function menuMusicForFaction(
+  audio: AudioContent | undefined,
+  faction?: string,
+): string | undefined {
+  const music = audio?.music;
+  if (!music) return undefined;
+  if (!faction) return music.title;
+  const entry = factionEntry(music.factions, faction);
+  return entry?.title ?? entry?.default ?? music.default;
 }
 
 type Invalid = (problem: string) => Error;
@@ -159,7 +176,11 @@ export function validateAudioContent(
     isRecord(value) &&
     (value.synchronized === undefined ||
       typeof value.synchronized === "boolean") &&
-    [value.default, value.combat ?? value.default].every(
+    [
+      value.default,
+      value.combat ?? value.default,
+      value.title ?? value.default,
+    ].every(
       (id) =>
         isId(id) &&
         hasOwn(audio.cues, id) &&

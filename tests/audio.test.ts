@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 
 import { BASE_CONTENT } from "./helpers/content";
+import { createMenuMusic } from "../src/audio/menu-music";
 import { createAudioScene } from "../src/audio/scene";
 import { createMissionAudio } from "../src/audio/mission";
 import { parseContentPack } from "../src/content/content-pack";
@@ -1415,4 +1416,63 @@ test("Circle cultivation and construction use distinct work cues without Harvest
   expect(BASE_CONTENT.audio!.cues[worker.loops!.working!]!.clips).toEqual([
     "circle-cultivation",
   ]);
+});
+
+test("menu music plays the title theme and crossfades in phase for faction previews", () => {
+  const audio = device();
+  const menu = createMenuMusic(BASE_CONTENT.audio, audio.mixer);
+  menu.show();
+  expect(activeMusic(audio.calls)).toEqual(["assets/audio/citadels-theme.wav"]);
+  const startedAt = audio.calls[0]!.options.timelineStart;
+  expect(startedAt).toBeUndefined();
+
+  menu.show("circle");
+  expect(activeMusic(audio.calls)).toEqual([
+    "assets/audio/circle-frontier.wav",
+  ]);
+  expect(audio.calls[1]!.options.timelineStart).toBe(10);
+
+  menu.show("arc");
+  expect(activeMusic(audio.calls)).toEqual([
+    "assets/audio/unquiet-frontier.wav",
+  ]);
+  expect(audio.calls[2]!.options.timelineStart).toBe(10);
+
+  menu.show();
+  expect(activeMusic(audio.calls)).toEqual(["assets/audio/citadels-theme.wav"]);
+  expect(audio.calls[3]!.options.timelineStart).toBe(10);
+
+  menu.stop();
+  expect(activeMusic(audio.calls)).toEqual([]);
+  menu.dispose();
+});
+
+test("menu music starts automatically once the audio device unlocks", () => {
+  const audio = device();
+  audio.ready(false);
+  const menu = createMenuMusic(BASE_CONTENT.audio, audio.mixer);
+  menu.show();
+  expect(activeMusic(audio.calls)).toEqual([]);
+  audio.ready(true);
+  expect(activeMusic(audio.calls)).toEqual(["assets/audio/citadels-theme.wav"]);
+  menu.dispose();
+});
+
+test("menu music resets its timeline after an interrupted voice ends", () => {
+  const audio = device();
+  const menu = createMenuMusic(BASE_CONTENT.audio, audio.mixer);
+  menu.show();
+  audio.calls[0]!.ended = true;
+  audio.time(25);
+  menu.show("circle");
+  expect(audio.calls[1]!.options.timelineStart).toBeUndefined();
+  menu.show();
+  expect(audio.calls[2]!.options.timelineStart).toBe(25);
+  menu.dispose();
+});
+
+test("music.title validation requires a non-spatial looping cue", () => {
+  const invalid = structuredClone(BASE_CONTENT);
+  invalid.audio!.music!.title = "alert";
+  expect(() => parseContentPack(JSON.stringify(invalid))).toThrow(/music/i);
 });

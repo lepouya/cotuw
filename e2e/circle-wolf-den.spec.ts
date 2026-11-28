@@ -152,7 +152,11 @@ forEachProfile(MOUSE_AND_PHONE_PROFILES, ({ touch, name }) => {
         AudioBufferSourceNode.prototype.start = function (
           ...args: Parameters<typeof start>
         ) {
-          if (this.loop && this.buffer?.duration === musicSeconds)
+          if (
+            this.loop &&
+            this.buffer?.duration === musicSeconds &&
+            !document.body.classList.contains("at-title")
+          )
             window.circleMusicStarts.push({
               time: args[0] ?? 0,
               offset: args[1] ?? 0,

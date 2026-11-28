@@ -1196,10 +1196,12 @@ These systems are outside M1.
   sliders and accessible mute icons work in compact touch layouts. Playback
   starts after player interaction in the browser; unavailable or blocked audio
   must not prevent the mission from running.
-- Exploration and combat music loop with separate volume and
-  mute controls. Music stays below gameplay cues in the mix and continues while
-  paused; world sounds stop and player feedback remains audible. Menu controls
-  save preferences on the device.
+- Title/campaign navigation, exploration, and combat music share one D-minor
+  motif and loop with separate volume and mute controls. Choosing a faction in
+  mission setup previews its arrangement in phase; gameplay music stays below
+  gameplay cues in the mix and continues while paused, while world sounds stop
+  and player feedback remains audible. Menu controls save preferences on the
+  device.
 - Content packs assign cue variants, cooldowns, voice limits, spatial ranges,
   unselected gain multipliers, timed event sequences, and state loops.
   Harvester work is quieter when unselected. Selected audible objects take

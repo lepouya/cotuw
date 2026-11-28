@@ -1,7 +1,9 @@
 import type { KeyboardBindings } from "./ui/keyboard-preferences";
+import { createMenuMusic } from "./audio/menu-music";
 import { cssColor } from "./color";
 import { factionName, ownerColors } from "./content/content-pack";
 import { LEVEL_SOURCES } from "./content/levels";
+import { currentContentPack } from "./content/packs";
 import { menuSkirmish } from "./content/skirmish";
 import { errorMessage } from "./errors";
 import { formatElapsed } from "./format-time";
@@ -120,6 +122,7 @@ export function createApplication({
 }: ApplicationOptions) {
   /** Level sources by scenario ID; loading a level file adds or replaces one. */
   const levels = new Map(LEVEL_SOURCES);
+  const menuMusic = createMenuMusic(currentContentPack("base").audio, audio);
   let services: { platform: Platform; library: SaveLibrary } | undefined;
   let session: GameSession | undefined;
   let mission: LoadedMission | undefined;
@@ -249,6 +252,7 @@ export function createApplication({
   function showTitle() {
     setTitleScreen(true);
     showMenu("home");
+    menuMusic.show();
   }
 
   /** Releases the current mission and everything presented for it. */
@@ -317,6 +321,7 @@ export function createApplication({
   /** Replaces the mission, resolving its session unless startup failed. */
   async function launch(next: LoadedMission, loaded: boolean) {
     try {
+      menuMusic.stop();
       await releaseMission();
       const generation = missionGeneration;
       const current = () => generation === missionGeneration;
@@ -472,7 +477,10 @@ export function createApplication({
       try {
         const { platform, library } = requireServices();
         await library.flush();
-        if (!(await platform.exit())) showMenu("quit");
+        if (!(await platform.exit())) {
+          menuMusic.stop();
+          showMenu("quit");
+        }
       } catch (error) {
         dialogs.report(`Could not exit: ${errorMessage(error)}`);
       }
@@ -531,6 +539,9 @@ export function createApplication({
     },
     returnToTitle,
     showTitle,
+    previewMenuTheme: (faction?: string) => {
+      if (!session && !busy) menuMusic.show(faction);
+    },
     quit,
     openMenu,
     togglePause: () => {

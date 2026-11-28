@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { SILENT_AUDIO } from "../src/audio/mixer";
 import { createApplication } from "../src/application";
 import { LEVEL_SOURCES } from "../src/content/levels";
 import {
@@ -99,7 +100,7 @@ async function application() {
   const app = createApplication({
     canvas: { dataset: {} } as HTMLCanvasElement,
     minimap: {} as HTMLCanvasElement,
-    audio: {} as ApplicationOptions["audio"],
+    audio: SILENT_AUDIO,
     sidebarRoot: {} as HTMLElement,
     cameraControls: { bind: vi.fn() },
     dialogs: ui,

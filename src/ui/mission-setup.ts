@@ -38,6 +38,8 @@ export function createMissionSetup(
     start: (choice: MissionChoice) => void;
     /** Returns to the menu actions. */
     back: () => void;
+    /** Notifies when the chosen faction changes while configuring a mission. */
+    onSelectFaction?: (faction: SkirmishFaction) => void;
   },
 ) {
   return mountFeature(root, markup, ({ signal, element }) => {
@@ -91,10 +93,14 @@ export function createMissionSetup(
       });
     element("choose-arc").prepend(factionArt(arcFactionArt));
     element("choose-circle").prepend(factionArt(circleFactionArt));
-    group("faction", [
-      { id: "arc", button: element("choose-arc") },
-      { id: "circle", button: element("choose-circle") },
-    ]);
+    group(
+      "faction",
+      [
+        { id: "arc", button: element("choose-arc") },
+        { id: "circle", button: element("choose-circle") },
+      ],
+      () => host.onSelectFaction?.(choice.faction),
+    );
     group(
       "difficulty",
       DIFFICULTY_IDS.map((id) => {

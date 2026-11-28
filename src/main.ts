@@ -33,6 +33,7 @@ const dialogs = createDialogs(byId("game-dialogs"), {
   restart: () => app.restart(),
   exitToTitle: () => app.returnToTitle(),
   showTitle: () => app.showTitle(),
+  onMenuTheme: (faction) => app.previewMenuTheme(faction),
   quit: () => app.quit(),
   listSaves: () => app.listSaves(),
   removeSave: (id) => app.removeSave(id),
