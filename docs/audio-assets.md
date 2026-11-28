@@ -61,6 +61,9 @@ with music and cues. The page also ships in the browser build.
   animation; each file lasts 0.8 seconds including its tail. The delivery
   animation opens at its start and closes at 2.55 seconds. These cues also suit
   the garage's unit-exit activity.
+- `citadels-theme`: title and campaign navigation overture featuring a warm
+  tenor horn melody over twilight synth and reed pads, rolled harp arpeggios,
+  and a slow ceremonial pulse in the shared D-minor motif.
 - `unquiet-frontier`: exploration music with warm pads, glass notes, and a
   sparse low pulse.
 - `beneath-the-ridge`: tension music with darker pads, a muted sequence, and
@@ -90,9 +93,11 @@ with music and cues. The page also ships in the browser build.
 - Noise uses explicit seeds. Instruments combine sine oscillators, filtered
   noise, amplitude envelopes, and echoes. Changing a recipe or seed changes
   the committed output after regeneration.
-- All four music tracks contain sixteen bars at 80 BPM, lasting 48 seconds.
-  Their shared D-minor palette uses slow chord changes. Voices and echo tails
-  wrap across the loop boundary, preserving continuous ambience on repeat.
+- All five music tracks contain sixteen bars at 80 BPM, lasting 48 seconds.
+  Their shared D-minor palette uses slow chord changes so title, faction setup
+  previews, exploration, and combat crossfade cleanly along one timeline. Voices
+  and echo tails wrap across the loop boundary, preserving continuous ambience
+  on repeat.
 - One-shot cues peak at 0.72 full scale; drilling peaks at 0.42, the engine at
   0.38, and music at 0.28. The audition page starts cue volume at 70%, machinery
   at 55%, and music at 40%. These leave mix headroom but are not final

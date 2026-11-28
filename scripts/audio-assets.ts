@@ -99,6 +99,14 @@ export function soundPeak(id: SoundId): number {
 }
 
 export const MUSIC_ASSETS = {
+  "citadels-theme": {
+    arrangement: "overture",
+    seconds: 48,
+    label: "Citadels of the Unquiet World",
+    tension: false,
+    description:
+      "Title and campaign: warm tenor horn melody over twilight pads, rolled harp arpeggios, and a slow ceremonial pulse.",
+  },
   "unquiet-frontier": {
     arrangement: "synth",
     seconds: 48,
@@ -844,7 +852,153 @@ type Arrangement = {
   percussion: (target: Mix, bar: number, tension: boolean) => void;
 };
 
-const ARRANGEMENTS: Record<"synth" | "organic", Arrangement> = {
+/** Warm, mellow tenor horn/cello voice for the title overture's main melody. */
+function horn(
+  target: Mix,
+  start: number,
+  midi: number,
+  seconds: number,
+  level: number,
+  pan = 0,
+) {
+  const frequency = hz(midi);
+  voice(
+    target,
+    start,
+    seconds,
+    (t) => {
+      const attack = Math.min(1, t / 0.26);
+      const release = Math.min(1, (seconds - t) / 0.55);
+      const decay = 0.45 + 0.55 * Math.exp((-1.4 * t) / seconds);
+      const vibrato = 0.03 * Math.min(1, t / 0.5) * sine(4.2, t);
+      const phase = TAU * frequency * t + vibrato;
+      // Gently roll off upper harmonics as each note sustains.
+      const warmth = Math.exp((-1.6 * t) / seconds);
+      return (
+        level *
+        attack *
+        release *
+        decay *
+        (0.78 * Math.sin(phase) +
+          0.17 * warmth * Math.sin(phase * 2) +
+          0.04 * warmth * Math.sin(phase * 3))
+      );
+    },
+    pan,
+  );
+}
+
+/** Main D-minor theme phrase: `[beatOffset, midi, durationBeats]` per chord bar. */
+const OVERTURE_MELODY: readonly (readonly (readonly [
+  number,
+  number,
+  number,
+])[])[] = [
+  // A section: contemplative alpine horizon (Dm9 -> Bbmaj7 -> Fmaj7 -> Csus2)
+  [
+    [0, 74, 2.5],
+    [2.5, 77, 1.5],
+    [4, 76, 1.5],
+    [5.5, 69, 2.5],
+  ],
+  [
+    [0, 69, 2],
+    [2, 74, 2.5],
+    [4.5, 72, 1.5],
+    [6, 69, 2],
+  ],
+  [
+    [0, 72, 2],
+    [2, 76, 1.5],
+    [3.5, 77, 2],
+    [5.5, 81, 2.5],
+  ],
+  [
+    [0, 79, 2.5],
+    [2.5, 76, 2],
+    [4.5, 74, 3.5],
+  ],
+  // A' section: rising citadel theme (Dm9 -> Bbmaj9 -> Gm7 -> A7sus4 -> Dm)
+  [
+    [0, 81, 2],
+    [2, 77, 1.5],
+    [3.5, 79, 2],
+    [5.5, 76, 2.5],
+  ],
+  [
+    [0, 77, 2],
+    [2, 74, 2],
+    [4, 72, 2],
+    [6, 74, 2],
+  ],
+  [
+    [0, 79, 2],
+    [2, 77, 1.5],
+    [3.5, 74, 2],
+    [5.5, 70, 2.5],
+  ],
+  [
+    [0, 76, 2.5],
+    [2.5, 74, 2.5],
+    [5, 73, 3],
+  ],
+];
+
+const ARRANGEMENTS: Record<"synth" | "organic" | "overture", Arrangement> = {
+  overture: {
+    pad: (frequency, root, _tension, seed) => {
+      const breath = random(seed);
+      let air = 0;
+      return {
+        level: root ? 0.14 : 0.065,
+        tone: (t) => {
+          air += 0.05 * (breath() - air);
+          const vibrato = 0.025 * sine(4.0, t);
+          return (
+            sine(frequency, t) +
+            (root ? 0.45 * sine(frequency * 0.5, t) : 0) +
+            0.22 * sine(frequency * 1.002, t) +
+            0.14 * Math.sin(TAU * frequency * 2 * t + vibrato) +
+            (root ? 0.03 : 0.07) * air
+          );
+        },
+      };
+    },
+    motif: (target, start, chord, _degree, step) => {
+      const bar = Math.floor(start / 6);
+      // Rolled harp arpeggio at the top of each bar, plus composed lead melody.
+      if (step === 0) {
+        chord.forEach((midi, index) =>
+          pluck(
+            target,
+            bar * 6 + index * 0.14,
+            midi + 12,
+            0.075,
+            -0.5 + index * 0.33,
+          ),
+        );
+        for (const [beat, midi, beats] of OVERTURE_MELODY[bar]!) {
+          const at = bar * 6 + beat * BEAT;
+          // Sit the horn in the warm tenor register (A3–A4) to avoid harsh highs.
+          horn(target, at, midi - 12, beats * BEAT + 0.4, 0.105, 0.08);
+          if (bar >= 4 && beat === 0) chime(target, at, midi, 2.0, 0.028);
+        }
+      } else if (step === 2) {
+        pluck(target, start, chord[2]! + 12, 0.07, -0.45);
+        note(target, start + BEAT, chord[3]! + 12, 2.4, 0.055, 0.45);
+      }
+    },
+    percussion: (target, bar) => {
+      const start = bar * 6;
+      thump(target, start, 0.13);
+      woodenBeat(target, start + BEAT * 4, 0.055, 1300 + bar);
+      // Ceremonial double-beat pickup leading into the A' half and the loop repeat.
+      if (bar === 3 || bar === 7) {
+        thump(target, start + BEAT * 6.5, 0.08);
+        thump(target, start + BEAT * 7.25, 0.11);
+      }
+    },
+  },
   synth: {
     pad: (frequency, root, tension) => ({
       level: root ? 0.16 : 0.1,
@@ -972,6 +1126,10 @@ const AUDITION_SCENES: Readonly<
     { label: string; steps: readonly (AudioId | [number, AudioId])[] }
   >
 > = {
+  title: {
+    label: "Title & campaign",
+    steps: ["citadels-theme"],
+  },
   "arc-base": {
     label: "ARC base & income",
     steps: [

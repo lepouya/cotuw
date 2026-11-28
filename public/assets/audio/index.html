@@ -33,6 +33,7 @@ Original synthesized audio. Music repeats every 48 seconds at 80 BPM.
 Play scene mixes or individual loops and cues to compare timing and headroom.</p>
 <div class="scenes" role="group" aria-label="Scene audition presets">
 <button type="button" id="stop">Stop all</button>
+<button type="button" data-scene="title">Scene: Title &amp; campaign</button>
 <button type="button" data-scene="arc-base">Scene: ARC base &amp; income</button>
 <button type="button" data-scene="circle-base">Scene: Circle base &amp; cultivation</button>
 <button type="button" data-scene="battle">Scene: Skirmish battle</button>
@@ -42,6 +43,15 @@ Play scene mixes or individual loops and cues to compare timing and headroom.</p
 </div>
 <p id="status" role="status"></p>
 <h2>Background music</h2><section><article>
+<h3>Citadels of the Unquiet World</h3>
+<p>Title and campaign: warm tenor horn melody over twilight pads, rolled harp arpeggios, and a slow ceremonial pulse.</p>
+<button type="button" data-play="citadels-theme">Play Citadels of the Unquiet World</button>
+<p>48 seconds · loop</p>
+<audio id="citadels-theme" data-bus="music" controls preload="none" loop
+  aria-label="Citadels of the Unquiet World" src="citadels-theme.wav"></audio>
+<a href="citadels-theme.wav" download>Download WAV</a>
+</article>
+<article>
 <h3>Unquiet Frontier</h3>
 <p>Exploration: warm pads, glass notes, and a sparse low pulse.</p>
 <button type="button" data-play="unquiet-frontier">Play Unquiet Frontier</button>
@@ -453,7 +463,7 @@ const playAudio = (el, fromScene = false) => {
     document.querySelector('#status').textContent = 'Playback unavailable. Download the WAV to listen.';
   });
 };
-const SCENES = {"arc-base":["unquiet-frontier","harvester-work","harvester-engine",[400,"refinery-door-open"],[1600,"training-start"],[3100,"unit-trained"]],"circle-base":["circle-frontier","circle-cultivation","circle-growth",[500,"circle-production-start"],[1900,"circle-producer-exit"],[3200,"circle-unit-trained"]],"battle":["beneath-the-ridge",[200,"rifle-1"],[650,"circle-cast-1"],[1150,"launcher-launch"],[1850,"launcher-impact"],[2400,"ram-strike-1"],[3100,"alert"]],"support":["circle-ridge","healer-service","mechanical-service",[700,"living-structure-hit"],[1800,"living-destroyed"]],"victory":[[0,"objective-complete"],[1800,"victory"]],"defeat":[[0,"alert"],[1100,"defeat"]]};
+const SCENES = {"title":["citadels-theme"],"arc-base":["unquiet-frontier","harvester-work","harvester-engine",[400,"refinery-door-open"],[1600,"training-start"],[3100,"unit-trained"]],"circle-base":["circle-frontier","circle-cultivation","circle-growth",[500,"circle-production-start"],[1900,"circle-producer-exit"],[3200,"circle-unit-trained"]],"battle":["beneath-the-ridge",[200,"rifle-1"],[650,"circle-cast-1"],[1150,"launcher-launch"],[1850,"launcher-impact"],[2400,"ram-strike-1"],[3100,"alert"]],"support":["circle-ridge","healer-service","mechanical-service",[700,"living-structure-hit"],[1800,"living-destroyed"]],"victory":[[0,"objective-complete"],[1800,"victory"]],"defeat":[[0,"alert"],[1100,"defeat"]]};
 for (const button of document.querySelectorAll('[data-play]')) {
   button.addEventListener('click', () => {
     clearScene();
