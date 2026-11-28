@@ -38,8 +38,8 @@ const CIRCLE_BUILDING: CameraPreset = {
 const INFANTRY: CameraPreset = {
   alpha: 1.25,
   beta: 1.32,
-  radiusScale: 1.22,
-  targetYOffset: 0.05,
+  radiusScale: 1.28,
+  targetYOffset: 0.02,
 };
 
 const portrait = (
@@ -106,20 +106,21 @@ const PORTRAITS: readonly PortraitSpec[] = [
     "models/circle-musterhall.glb",
     "circle",
     CIRCLE_BUILDING,
-    { beta: 1.12 },
+    { beta: 1.12, radiusScale: 1.34 },
   ),
   portrait(
     "circle-construct-nursery",
     "models/circle-construct-nursery.glb",
     "circle",
     CIRCLE_BUILDING,
+    { radiusScale: 1.34 },
   ),
   portrait(
     "circle-thornspire",
     "models/circle-thornspire.glb",
     "circle",
     CIRCLE_BUILDING,
-    { alpha: 1.05, beta: 1.18, radiusScale: 1.34 },
+    { alpha: 1.05, beta: 1.18, radiusScale: 1.54, targetYOffset: 0.04 },
   ),
   portrait("circle-briar-ram", "models/circle-briar-ram.glb", "circle", {
     alpha: 0.85,

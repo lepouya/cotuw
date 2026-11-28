@@ -1,4 +1,4 @@
-// Shared faction surface textures applied to loaded GLB building materials.
+// Shared faction surface textures applied to loaded GLB building and unit materials.
 import {
   Color3,
   PBRMaterial,
@@ -19,9 +19,10 @@ type TextureKey = "arcArmor" | "arcTrim" | "circleBark" | "circleCanopy";
 
 type SurfaceSpec = {
   key: TextureKey;
-  tint: readonly [number, number, number];
-  metallic: number;
-  roughness: number;
+  /** Omit to keep authored vertex colors and apply only the normal map. */
+  tint?: readonly [number, number, number];
+  metallic?: number;
+  roughness?: number;
   uvScale: number;
 };
 
@@ -61,6 +62,111 @@ const EXACT_SURFACES: Readonly<Record<string, SurfaceSpec>> = {
     roughness: 0.52,
     uvScale: 0.8,
   },
+  hull: {
+    key: "arcArmor",
+    tint: [0.68, 0.74, 0.68],
+    metallic: 0.36,
+    roughness: 0.56,
+    uvScale: 0.8,
+  },
+  steel: {
+    key: "arcArmor",
+    tint: [0.74, 0.84, 0.88],
+    metallic: 0.42,
+    roughness: 0.5,
+    uvScale: 0.8,
+  },
+  frame: {
+    key: "arcArmor",
+    tint: [0.42, 0.48, 0.52],
+    metallic: 0.44,
+    roughness: 0.54,
+    uvScale: 0.9,
+  },
+  bay: {
+    key: "arcArmor",
+    tint: [0.42, 0.48, 0.52],
+    metallic: 0.44,
+    roughness: 0.54,
+    uvScale: 0.9,
+  },
+  receiver: {
+    key: "arcTrim",
+    tint: [0.64, 0.82, 0.86],
+    metallic: 0.42,
+    roughness: 0.48,
+    uvScale: 0.9,
+  },
+  safety: {
+    key: "arcTrim",
+    tint: [0.98, 0.72, 0.3],
+    metallic: 0.2,
+    roughness: 0.56,
+    uvScale: 1.0,
+  },
+  "harvester-steel": {
+    key: "arcTrim",
+    tint: [0.96, 0.68, 0.28],
+    metallic: 0.36,
+    roughness: 0.5,
+    uvScale: 1.35,
+  },
+  "harvester-frame": {
+    key: "arcArmor",
+    tint: [0.58, 0.66, 0.7],
+    metallic: 0.42,
+    roughness: 0.54,
+    uvScale: 1.35,
+  },
+  "harvester-tracks": {
+    key: "arcArmor",
+    tint: [0.36, 0.4, 0.44],
+    metallic: 0.3,
+    roughness: 0.7,
+    uvScale: 2.0,
+  },
+  "rubble-armor": {
+    key: "arcArmor",
+    tint: [0.7, 0.78, 0.8],
+    metallic: 0.34,
+    roughness: 0.66,
+    uvScale: 0.9,
+  },
+  "rubble-metal": {
+    key: "arcArmor",
+    tint: [0.46, 0.52, 0.56],
+    metallic: 0.4,
+    roughness: 0.64,
+    uvScale: 0.9,
+  },
+  "rubble-concrete": {
+    key: "arcTrim",
+    tint: [0.58, 0.58, 0.54],
+    metallic: 0.08,
+    roughness: 0.82,
+    uvScale: 1.0,
+  },
+  "ram-armor": {
+    key: "circleBark",
+    tint: [0.98, 0.92, 0.76],
+    metallic: 0.04,
+    roughness: 0.62,
+    uvScale: 1.1,
+  },
+  "ram-bark": {
+    key: "circleBark",
+    tint: [0.56, 0.42, 0.28],
+    metallic: 0.04,
+    roughness: 0.74,
+    uvScale: 1.2,
+  },
+  "ram-joints": {
+    key: "circleBark",
+    tint: [0.42, 0.3, 0.2],
+    metallic: 0.04,
+    roughness: 0.78,
+    uvScale: 1.4,
+  },
 };
 
 const SUFFIX_SURFACES: readonly (readonly [string, SurfaceSpec])[] = [
@@ -94,7 +200,21 @@ const SUFFIX_SURFACES: readonly (readonly [string, SurfaceSpec])[] = [
       uvScale: 0.65,
     },
   ],
+  [
+    "foliage",
+    {
+      key: "circleCanopy",
+      tint: [0.88, 0.98, 0.9],
+      metallic: 0.04,
+      roughness: 0.66,
+      uvScale: 1.1,
+    },
+  ],
 ];
+
+// Infantry bodies use vertex colors; apply only normal-map grain so hues stay intact.
+const ARC_INFANTRY_BODY: SurfaceSpec = { key: "arcArmor", uvScale: 2.8 };
+const CIRCLE_INFANTRY_BODY: SurfaceSpec = { key: "circleBark", uvScale: 2.6 };
 
 // Scene-scoped textures live outside AssetContainer.textures and are disposed
 // when their scene disposes, so unloading one container cannot free shared maps.
@@ -104,6 +224,10 @@ function matchSurface(materialName: string): SurfaceSpec | undefined {
   const name = materialName.toLowerCase();
   const exact = EXACT_SURFACES[name];
   if (exact) return exact;
+  if (name.endsWith("-body")) {
+    if (name.startsWith("arc-")) return ARC_INFANTRY_BODY;
+    if (name.startsWith("circle-")) return CIRCLE_INFANTRY_BODY;
+  }
   for (const [suffix, spec] of SUFFIX_SURFACES) {
     if (name === suffix || name.endsWith(`-${suffix}`)) return spec;
   }
@@ -245,8 +369,8 @@ function getCachedTexture(scene: Scene, key: TextureKey): CachedTexture {
 }
 
 /**
- * Applies shared faction albedo and normal textures to loaded GLB building
- * materials. No-ops in headless environments without a DOM canvas.
+ * Applies shared faction albedo and normal textures to loaded GLB building and
+ * unit materials. No-ops in headless environments without a DOM canvas.
  */
 export function applyModelSurfaceTextures(
   scene: Scene,
@@ -257,7 +381,7 @@ export function applyModelSurfaceTextures(
   const pending: Promise<void>[] = [];
   const configured = new Set<PBRMaterial>();
   for (const mesh of meshes) {
-    if (mesh.skeleton || mesh.getTotalVertices() === 0) continue;
+    if (mesh.getTotalVertices() === 0) continue;
     const material = mesh.material;
     if (!(material instanceof PBRMaterial)) continue;
     const spec = matchSurface(material.name);
@@ -266,10 +390,12 @@ export function applyModelSurfaceTextures(
     if (configured.has(material)) continue;
     configured.add(material);
     const cached = getCachedTexture(scene, spec.key);
-    material.albedoTexture = cached.albedo;
-    material.albedoColor = Color3.FromArray(spec.tint).toLinearSpace();
-    material.metallic = spec.metallic;
-    material.roughness = spec.roughness;
+    if (spec.tint) {
+      material.albedoTexture = cached.albedo;
+      material.albedoColor = Color3.FromArray(spec.tint).toLinearSpace();
+    }
+    if (spec.metallic !== undefined) material.metallic = spec.metallic;
+    if (spec.roughness !== undefined) material.roughness = spec.roughness;
     if (cached.bump) {
       material.bumpTexture = cached.bump;
     } else {
