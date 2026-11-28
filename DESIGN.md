@@ -576,9 +576,9 @@ The [M1 checklist](TODO.md) tracks implementation of these ownership rules.
   The title and mission loading screens share a frontier valley illustration
   with an ARC outpost and a Circle grove. Loading shows an indeterminate
   indicator that stays still under reduced motion.
-  The application icon and browser favicon frame a symmetrical gilded frontier
-  citadel against snow-touched twilight peaks inside a gilded-slate bezel so it
-  remains legible on dark and light surfaces down to 16 px.
+  The application icon and browser favicon frame a ringed ancient citadel spire
+  and glowing teal portal against twilight alpine peaks inside a thin
+  bronze-slate border so it remains legible on dark and light surfaces.
   The in-game frame carries the same twilight-slate and gilded-bronze palette:
   the top bar groups Menu and a recessed speed tray on the left with the
   resource readout, mission clock, and alerts anchored on the right; the
