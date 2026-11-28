@@ -167,6 +167,34 @@ const EXACT_SURFACES: Readonly<Record<string, SurfaceSpec>> = {
     roughness: 0.78,
     uvScale: 1.4,
   },
+  "salvage-shell": {
+    key: "arcArmor",
+    tint: [0.76, 0.82, 0.78],
+    metallic: 0.38,
+    roughness: 0.56,
+    uvScale: 1.4,
+  },
+  "salvage-frame": {
+    key: "arcArmor",
+    tint: [0.4, 0.44, 0.48],
+    metallic: 0.45,
+    roughness: 0.54,
+    uvScale: 1.6,
+  },
+  "materials-bed": {
+    key: "arcTrim",
+    tint: [0.44, 0.42, 0.38],
+    metallic: 0.05,
+    roughness: 0.88,
+    uvScale: 1.2,
+  },
+  materials: { key: "arcTrim", uvScale: 2.0 },
+  "materials-bright": { key: "arcTrim", uvScale: 2.0 },
+  foundation: { key: "arcTrim", uvScale: 1.0 },
+  "wolf-coat": { key: "circleBark", uvScale: 3.5 },
+  "wolf-fur": { key: "circleBark", uvScale: 3.5 },
+  "wolf-cream": { key: "circleBark", uvScale: 3.5 },
+  "wolf-dark": { key: "circleBark", uvScale: 3.5 },
 };
 
 const SUFFIX_SURFACES: readonly (readonly [string, SurfaceSpec])[] = [
