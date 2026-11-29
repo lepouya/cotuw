@@ -1,4 +1,7 @@
-import { originForMinCorner } from "../../src/simulation/grid.ts";
+import {
+  CAMERA_FACING_QUARTER_TURNS,
+  originForMinCorner,
+} from "../../src/simulation/grid.ts";
 import { TerrainGrid } from "../../src/simulation/terrain.ts";
 import { defineScenario } from "../../src/simulation/scenario.ts";
 import { actorDefinition, BASE_CONTENT } from "./base-content.ts";
@@ -75,12 +78,10 @@ export function createWolfDenScenario({
       },
     })),
   ];
-  // Face south (-Z) toward the default north-looking camera.
-  const hqQuarterTurns = 2;
   const hqOrigin = originForMinCorner(
     actorDefinition(headquarters.definitionId).footprint!.occupiedTiles,
     { x: 9, z: 51 },
-    hqQuarterTurns,
+    CAMERA_FACING_QUARTER_TURNS,
   );
   return defineScenario({
     ...opening,
@@ -97,7 +98,11 @@ export function createWolfDenScenario({
     terrainTypeIds: [...map.terrainTypeIds],
     terrain: map.terrainState(),
     buildings: [
-      { ...headquarters, origin: hqOrigin, quarterTurns: hqQuarterTurns },
+      {
+        ...headquarters,
+        origin: hqOrigin,
+        quarterTurns: CAMERA_FACING_QUARTER_TURNS,
+      },
     ],
     units: wolves,
     // Circles the lake shore, visible early on.

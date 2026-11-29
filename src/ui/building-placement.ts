@@ -2,7 +2,11 @@ import { createWorldTools, type WorldTools } from "./world-tools";
 import { createPrimaryClick } from "../render/primary-click";
 import { worldInputAvailable } from "../render/input-focus";
 import { isOutcomeOf } from "../simulation/command";
-import { footprintSize, tileKey } from "../simulation/grid";
+import {
+  CAMERA_FACING_QUARTER_TURNS,
+  footprintSize,
+  tileKey,
+} from "../simulation/grid";
 import { missionEnded } from "../simulation/mission-result";
 import { setText } from "./dom";
 import { presentResult, SIMULATION_STOPPED } from "./mission-result";
@@ -18,9 +22,6 @@ import type { AuthorityReason, CommandOutcome } from "../simulation/command";
 import type { MissionSimulation } from "../simulation/mission";
 import type { OwnerView } from "../simulation/owner-view";
 import type { ActorPlacement, PlacementReason } from "../simulation/placement";
-
-/** Face south (-Z) toward the default north-looking camera. */
-export const DEFAULT_PLACEMENT_QUARTER_TURNS = 2;
 
 export type BuildingPlacementControls = {
   rotate?: HTMLButtonElement;
@@ -108,7 +109,7 @@ export function createBuildingPlacement(
   let name = buildings[0]?.name ?? "";
   const active = () => tools.active === "placement";
   let faulted = false;
-  let quarterTurns = DEFAULT_PLACEMENT_QUARTER_TURNS;
+  let quarterTurns = CAMERA_FACING_QUARTER_TURNS;
   let origin: TileCoord | undefined;
   let pointer: ScreenPoint | undefined;
   let pendingId: string | undefined;
@@ -233,7 +234,7 @@ export function createBuildingPlacement(
     ({ definition, name } = building);
     origin = undefined;
     pointer = undefined;
-    quarterTurns = DEFAULT_PLACEMENT_QUARTER_TURNS;
+    quarterTurns = CAMERA_FACING_QUARTER_TURNS;
     onStart(building.definition);
     update();
   };

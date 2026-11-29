@@ -15,6 +15,9 @@ export function isTileCoord(value: unknown): value is TileCoord {
   return Number.isSafeInteger(x) && Number.isSafeInteger(z);
 }
 
+/** Faces a footprint south (-Z) toward the default north-looking camera. */
+export const CAMERA_FACING_QUARTER_TURNS = 2;
+
 /** Turns clockwise so +Z becomes +X after one quarter turn. */
 export function rotateOffset(
   { x, z }: TileCoord,

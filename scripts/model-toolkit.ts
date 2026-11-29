@@ -325,8 +325,10 @@ export function skin(root: TransformNode) {
   let body: TransformNode | undefined;
   const joints = parts.map((part) => {
     if (part.parent !== root) return part.parent as TransformNode;
-    body ??= new TransformNode(`${root.name}-body-joint`, scene);
-    body.parent = root;
+    if (!body) {
+      body = new TransformNode(`${root.name}-body-joint`, scene);
+      body.parent = root;
+    }
     return body;
   });
   const skeleton = new Skeleton(`${root.name}-rig`, `${root.name}-rig`, scene);
