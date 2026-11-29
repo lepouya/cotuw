@@ -56,6 +56,14 @@ const TEXTURE_DEFS: Record<TextureKey, { url: string; bumpStrength: number }> =
     wolfFur: { url: wolfFurUrl, bumpStrength: 2.5 },
   };
 
+const BIRD_PLUMAGE_SURFACE: SurfaceSpec = {
+  key: "wolfFur",
+  detailAlbedo: true,
+  metallic: 0.0,
+  roughness: 0.78,
+  uvScale: 2.8,
+};
+
 const WOLF_FUR_SURFACE: SurfaceSpec = {
   key: "wolfFur",
   detailAlbedo: true,
@@ -268,6 +276,15 @@ const EXACT_SURFACES: Readonly<Record<string, SurfaceSpec>> = {
   "wolf-fur": WOLF_FUR_SURFACE,
   "wolf-cream": WOLF_FUR_SURFACE,
   "wolf-dark": WOLF_FUR_SURFACE,
+  "cultivation-site-petals": {
+    key: "circleCloth",
+    detailAlbedo: true,
+    metallic: 0.0,
+    roughness: 0.56,
+    uvScale: 1.4,
+  },
+  plumage: BIRD_PLUMAGE_SURFACE,
+  "flight-feathers": BIRD_PLUMAGE_SURFACE,
 };
 
 const SUFFIX_SURFACES: readonly (readonly [string, SurfaceSpec])[] = [
@@ -309,6 +326,26 @@ const SUFFIX_SURFACES: readonly (readonly [string, SurfaceSpec])[] = [
       metallic: 0.04,
       roughness: 0.66,
       uvScale: 1.1,
+    },
+  ],
+  [
+    "splinter",
+    {
+      key: "circleBark",
+      detailAlbedo: true,
+      metallic: 0.04,
+      roughness: 0.78,
+      uvScale: 1.0,
+    },
+  ],
+  [
+    "wilted",
+    {
+      key: "circleCanopy",
+      detailAlbedo: true,
+      metallic: 0.04,
+      roughness: 0.76,
+      uvScale: 1.0,
     },
   ],
 ];
