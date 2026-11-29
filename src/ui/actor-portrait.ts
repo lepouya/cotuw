@@ -37,7 +37,8 @@ function rolePortrait(definition: ActorDefinition): PortraitId {
 }
 
 type FallbackPortraitId = "building" | "armed" | "unarmed";
-type BakedPortraitId = Exclude<PortraitId, FallbackPortraitId>;
+/** Portraits baked from 3D renders by `npm run portraits`. */
+export type BakedPortraitId = Exclude<PortraitId, FallbackPortraitId>;
 
 const PORTRAIT_IMAGES: Record<BakedPortraitId, string> = {
   headquarters,
