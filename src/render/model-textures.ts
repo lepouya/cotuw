@@ -14,6 +14,7 @@ import arcTrimUrl from "./textures/arc-trim.jpg";
 import circleBarkUrl from "./textures/circle-bark.jpg";
 import circleCanopyUrl from "./textures/circle-canopy.jpg";
 import circleClothUrl from "./textures/circle-cloth.jpg";
+import wolfFurUrl from "./textures/wolf-fur.jpg";
 
 import type { AbstractMesh, BaseTexture, Scene } from "@babylonjs/core";
 
@@ -23,7 +24,8 @@ type TextureKey =
   | "arcTrim"
   | "circleBark"
   | "circleCanopy"
-  | "circleCloth";
+  | "circleCloth"
+  | "wolfFur";
 
 type SurfaceSpec = {
   key: TextureKey;
@@ -51,7 +53,16 @@ const TEXTURE_DEFS: Record<TextureKey, { url: string; bumpStrength: number }> =
     circleBark: { url: circleBarkUrl, bumpStrength: 2.5 },
     circleCanopy: { url: circleCanopyUrl, bumpStrength: 2.0 },
     circleCloth: { url: circleClothUrl, bumpStrength: 2.6 },
+    wolfFur: { url: wolfFurUrl, bumpStrength: 2.5 },
   };
+
+const WOLF_FUR_SURFACE: SurfaceSpec = {
+  key: "wolfFur",
+  detailAlbedo: true,
+  metallic: 0.0,
+  roughness: 0.88,
+  uvScale: 2.2,
+};
 
 const EXACT_SURFACES: Readonly<Record<string, SurfaceSpec>> = {
   armor: {
@@ -159,6 +170,55 @@ const EXACT_SURFACES: Readonly<Record<string, SurfaceSpec>> = {
     roughness: 0.82,
     uvScale: 1.0,
   },
+  "rubble-scorched": {
+    key: "arcTrim",
+    detailAlbedo: true,
+    metallic: 0.12,
+    roughness: 0.84,
+    uvScale: 1.1,
+  },
+  owner: {
+    key: "arcArmor",
+    detailAlbedo: true,
+    metallic: 0.26,
+    roughness: 0.5,
+    uvScale: 1.0,
+  },
+  "harvester-owner": {
+    key: "arcArmor",
+    detailAlbedo: true,
+    metallic: 0.28,
+    roughness: 0.48,
+    uvScale: 1.4,
+  },
+  "ram-owner": {
+    key: "circleBark",
+    detailAlbedo: true,
+    metallic: 0.06,
+    roughness: 0.58,
+    uvScale: 1.2,
+  },
+  "scaffold-frame": {
+    key: "arcArmor",
+    detailAlbedo: true,
+    metallic: 0.46,
+    roughness: 0.52,
+    uvScale: 1.4,
+  },
+  "scaffold-fittings": {
+    key: "arcTrim",
+    detailAlbedo: true,
+    metallic: 0.42,
+    roughness: 0.48,
+    uvScale: 1.6,
+  },
+  "scaffold-safety": {
+    key: "arcTrim",
+    detailAlbedo: true,
+    metallic: 0.18,
+    roughness: 0.56,
+    uvScale: 1.6,
+  },
   "ram-armor": {
     key: "circleBark",
     tint: [0.98, 0.92, 0.76],
@@ -204,10 +264,10 @@ const EXACT_SURFACES: Readonly<Record<string, SurfaceSpec>> = {
   materials: { key: "arcTrim", uvScale: 2.0 },
   "materials-bright": { key: "arcTrim", uvScale: 2.0 },
   foundation: { key: "arcTrim", uvScale: 1.0 },
-  "wolf-coat": { key: "circleBark", uvScale: 3.5 },
-  "wolf-fur": { key: "circleBark", uvScale: 3.5 },
-  "wolf-cream": { key: "circleBark", uvScale: 3.5 },
-  "wolf-dark": { key: "circleBark", uvScale: 3.5 },
+  "wolf-coat": WOLF_FUR_SURFACE,
+  "wolf-fur": WOLF_FUR_SURFACE,
+  "wolf-cream": WOLF_FUR_SURFACE,
+  "wolf-dark": WOLF_FUR_SURFACE,
 };
 
 const SUFFIX_SURFACES: readonly (readonly [string, SurfaceSpec])[] = [
