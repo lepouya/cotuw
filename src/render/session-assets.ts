@@ -220,7 +220,7 @@ export function createSessionAssets(
     ) =>
       loadAsset(
         label,
-        () => loadModelAsset(scene, graphics),
+        () => loadModelAsset(scene, graphics, content.surfaces),
         (asset) => {
           modelAssets.own(asset);
           use(asset);
@@ -255,6 +255,7 @@ export function createSessionAssets(
           () =>
             loadSkinnedActorAppearance(scene, graphics, {
               reducedMotion,
+              surfaces: content.surfaces,
             }),
           (appearance) => {
             const previous = appearances.get(id);

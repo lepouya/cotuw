@@ -13,6 +13,7 @@ import { BUILDING_ACTIVITY_KINDS } from "../simulation/production";
 
 import type { ActorDefinition } from "../simulation/actor";
 import type { AudioBindings } from "./audio";
+import type { SurfaceBindings } from "./surfaces";
 
 /** Built-in presentation names accepted by authored content. */
 const BUILTIN_ACTOR_MODEL_IDS = ["harvester", "wolf"] as const;
@@ -120,6 +121,7 @@ export type ActorGraphics = {
   cycleDistance: number;
   rig?: (typeof RIGS)[number];
   scale?: number;
+  surfaces?: SurfaceBindings;
 };
 
 /** Maps every clip a model names, keeping its role. */
@@ -150,6 +152,16 @@ export function clipList<T>(clips: ClipRoles<T>): T[] {
   return list;
 }
 
+/** Checks an optional map of GLB material names to surface finish IDs. */
+const isSurfaceBindings = (
+  value: unknown,
+): value is SurfaceBindings | undefined =>
+  value === undefined ||
+  (isRecord(value) &&
+    Object.entries(value).every(
+      ([material, finish]) => isId(material) && isId(finish),
+    ));
+
 export function validateActorGraphics(
   value: unknown,
 ): asserts value is ActorGraphics {
@@ -168,6 +180,8 @@ export function validateActorGraphics(
     )
   )
     throw new RangeError(`Actor model ${url} needs a URL and named clips`);
+  if (!isSurfaceBindings(graphics.surfaces))
+    throw new RangeError(`Actor model ${url} has invalid surface bindings`);
   if (!!clips.deploy !== !!clips.stow || (clips.deploy && !clips.work))
     throw new RangeError(
       `Actor model ${url} needs work, deploy, and stow together`,
@@ -197,6 +211,7 @@ export type ModelGraphics = {
    * and keys no channel that idle keys.
    */
   activities?: Partial<Record<BuildingMotionKind, string>>;
+  surfaces?: SurfaceBindings;
 };
 
 export function validateModelGraphics(
@@ -209,6 +224,8 @@ export function validateModelGraphics(
     (graphics.aimNode !== undefined && !isId(graphics.aimNode))
   )
     throw new RangeError("A model needs a URL and a valid idle clip name");
+  if (!isSurfaceBindings(graphics.surfaces))
+    throw new RangeError(`Model ${graphics.url} has invalid surface bindings`);
   const activities = graphics.activities;
   if (
     activities !== undefined &&

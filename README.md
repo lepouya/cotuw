@@ -91,12 +91,13 @@ Briar Rams, slow living constructs that batter buildings, and train
 Artificers to repair them. Thornspires are tough, shorter-range living
 defenses.
 
-Levels and assets are generated from source and committed. `npm run levels`
-rebuilds bundled levels, replacing hand edits; `npm run assets` rebuilds all
-art and audio. The full check verifies that committed assets match their
-generators. Checks print concise summaries and save details in `.checks/`;
-browser automation is silent. See [verification](docs/verification.md) for
-focused and watch runs.
+Levels and assets are generated from source and committed, apart from
+AI-generated illustrations and surface textures made for this project.
+`npm run levels` rebuilds bundled levels, replacing hand edits;
+`npm run assets` rebuilds all art and audio. The full check verifies that
+committed assets match their generators. Checks print concise summaries and
+save details in `.checks/`; browser automation is silent. See
+[verification](docs/verification.md) for focused and watch runs.
 
 ## Documentation
 

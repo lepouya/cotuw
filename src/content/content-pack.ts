@@ -20,6 +20,7 @@ import {
   validateMaterialsStages,
   validateModelGraphics,
 } from "./presentation";
+import { validateSurfaceBindings, validateSurfaceStyle } from "./surfaces";
 import { validateTerrainStyle } from "./terrain-style";
 import { validateTextureClip } from "./texture-clip";
 
@@ -29,11 +30,13 @@ import type { AiProfile } from "../simulation/director";
 import type { MovementProfile } from "../simulation/navigation";
 import type { AudioBindings, AudioContent } from "./audio";
 import type {
+  ActorGraphics,
   ActorPresentation,
   MaterialsStage,
   ModelGraphics,
   Rgb,
 } from "./presentation";
+import type { SurfaceStyle } from "./surfaces";
 import type { TerrainStyle } from "./terrain-style";
 import type { TextureClip } from "./texture-clip";
 
@@ -103,9 +106,26 @@ export type ContentPack = ContentReference & {
   props?: Partial<Record<PropId, ModelGraphics>>;
   /** Descending fullness cutoffs; the last stage starts above zero. */
   materialsStages?: readonly MaterialsStage[];
+  /** Textures that GLB materials bind to by name. */
+  surfaces?: SurfaceStyle;
   terrain: TerrainStyle;
   view: ViewStyle;
 };
+
+/** Every GLB the pack names, from actor, building, and prop graphics. */
+export function packModels(
+  pack: Pick<ContentPack, "presentation" | "props">,
+): (ActorGraphics | ModelGraphics)[] {
+  return [
+    ...Object.values(pack.presentation).flatMap(({ model, building }) => [
+      ...(isRecord(model) && "glb" in model && isRecord(model.glb)
+        ? [model.glb]
+        : []),
+      ...(isRecord(building?.glb) ? [building.glb] : []),
+    ]),
+    ...Object.values(pack.props ?? {}),
+  ];
+}
 
 /** Each owner's distinct color, in mission owner order. */
 export function ownerColors(
@@ -258,6 +278,9 @@ export function parseContentPack(source: string): ContentPack {
   }
   if (pack.materialsStages !== undefined)
     validateMaterialsStages(pack.materialsStages);
+  if (pack.surfaces !== undefined) validateSurfaceStyle(pack.surfaces, invalid);
+  for (const { url, surfaces } of packModels(pack))
+    validateSurfaceBindings(url, surfaces, pack.surfaces, invalid);
   validateTerrainStyle(pack.terrain, pack.clips ?? {}, invalid);
   return deepFreeze(pack);
 }

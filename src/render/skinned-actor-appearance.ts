@@ -9,7 +9,9 @@ import {
   clipList,
   validateActorGraphics,
 } from "../content/presentation";
+import { resolveSurfaces } from "../content/surfaces";
 import type { ActorGraphics, ClipRoles } from "../content/presentation";
+import type { SurfaceStyle } from "../content/surfaces";
 import { createGaitState, stepGait } from "./actor-gait";
 import { createDamageStages } from "./damage-stages";
 import {
@@ -33,6 +35,8 @@ export type SkinnedActorOptions = {
    * death clips' last frame at once.
    */
   reducedMotion?: () => boolean;
+  /** The pack's surfaces, which the model's bindings select from. */
+  surfaces?: SurfaceStyle;
 };
 
 /**
@@ -42,13 +46,14 @@ export type SkinnedActorOptions = {
 export async function loadSkinnedActorAppearance(
   scene: Scene,
   graphics: ActorGraphics,
-  { reducedMotion = () => false }: SkinnedActorOptions = {},
+  { reducedMotion = () => false, surfaces }: SkinnedActorOptions = {},
 ): Promise<ActorAppearance> {
   validateActorGraphics(graphics);
   const { assets, prepared: clips } = await loadContainer(
     scene,
     graphics.url,
     (assets) => prepareClips(assets, graphics),
+    resolveSurfaces(surfaces, graphics.surfaces),
   );
   return {
     bounds: graphics.bounds,

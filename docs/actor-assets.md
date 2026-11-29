@@ -122,8 +122,13 @@ Review changed assets in their scenes with the
   infantry, binds parts to their parent nodes with `skin` and samples poses
   with `clip`. Infantry clips key joint rotations and the pelvis position
   every second frame.
-- Models use generated materials and vertex colors. They require no separate
-  painted texture files.
+- Models use generated materials and vertex colors. A model's content
+  `surfaces` bind material names to the pack's surface finishes, which
+  `src/render/model-textures.ts` applies at load with box-projected UVs and
+  derived normal and detail maps. The textures in `public/assets/textures` are
+  AI-generated images made for this project, not generator output. Renaming a
+  generated material requires updating its binding;
+  `tests/model-textures.test.ts` checks that bindings name real materials.
 - Relay Stations sweep paired receiver panels and pulse a console lamp.
   Sentry Turrets retain a separate yaw pivot for committed aim, with recoil
   and twin muzzle flashes per shot. Their generated GLBs use owner markings;
@@ -174,22 +179,12 @@ tile units above the roof. Shots land halfway up the target as drawn.
 
 ## Production portraits
 
-`src/ui/actor-portrait.ts` draws original SVG card illustrations. Content's
-optional `portrait` binding selects one; otherwise the actor's gameplay role
-chooses a generic icon. The `headquarters`, `refinery`, and `harvester`
-portraits match the ARC Command Center (flank pods, cyan bridge windows, entry
-canopy, roof fan, and radar array), Materials Refinery (slatted garage bay,
-roof fan, press, and banded silo), and Harvester (tracked ochre hull, blue cab
-roof with beacon, rear hopper, and rotary drill). The Medic portrait shows pale
-armor, teal medical markings, a carry case, and a scanner; the Mechanic shows
-ochre work gear, a hard hat, and a wrench. The Demolition Trooper shows
-charcoal armor, an amber visor, a shoulder launcher, and paired rocket tubes. Circle portraits show
-exposed elven faces, pointed ears, tunics, and role-specific gear: the
-Cultivator's pod and tending tool, Sentinel leaf armor and focus, and Wayfinder
-hood and stave, Healer mantle and glowing palms, and Artificer harness and
-tools. The Briar Ram portrait shows its plated body and curved thorns.
-Building portraits match the Heartgrove crown, Conservatory basin, vaulted
-Musterhall, Nursery cradle, and thorn-plated Thornspire.
+Production cards show 240×160 studio renders of each playable actor's GLB with
+its surface textures, stored in `src/ui/portraits`. Run `npm run portraits` to
+re-bake them after changing a model or texture; `scripts/generate-portraits.ts`
+holds each portrait's camera. Content's optional `portrait` binding selects
+one; otherwise the actor's gameplay role chooses a generic SVG icon from
+`src/ui/actor-portrait.ts`.
 
 ## Mobile model contract
 

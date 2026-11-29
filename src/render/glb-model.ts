@@ -11,8 +11,10 @@ import { RegisterSceneLoaderPlugin } from "@babylonjs/core/Loading/sceneLoader.j
 import { GLTFFileLoaderMetadata } from "@babylonjs/loaders/glTF/glTFFileLoader.metadata.js";
 
 import { validateModelGraphics } from "../content/presentation";
-import { applyModelSurfaceTextures } from "./model-textures";
+import { resolveSurfaces } from "../content/surfaces";
+import { applyModelSurfaces } from "./model-textures";
 import type { ModelGraphics } from "../content/presentation";
+import type { ResolvedSurface, SurfaceStyle } from "../content/surfaces";
 
 import type { AssetContainer, Material, Scene } from "@babylonjs/core";
 import type {
@@ -74,11 +76,15 @@ export function modelPartName(root: TransformNode, mesh: AbstractMesh): string {
     : mesh.name;
 }
 
-/** Loads a GLB and checks it with `prepare`, releasing it if that throws. */
+/**
+ * Loads a GLB and checks it with `prepare`, releasing it if that throws, then
+ * textures its bound `surfaces`.
+ */
 export async function loadContainer<T>(
   scene: Scene,
   url: string,
   prepare: (assets: AssetContainer) => T,
+  surfaces: ReadonlyMap<string, ResolvedSurface> = new Map(),
 ): Promise<{ assets: AssetContainer; prepared: T }> {
   // Source instances ignore material replacement, even when later cloned.
   const assets = await LoadAssetContainerAsync(url, scene, {
@@ -86,7 +92,7 @@ export async function loadContainer<T>(
   });
   try {
     const prepared = prepare(assets);
-    await applyModelSurfaceTextures(scene, assets.meshes);
+    await applyModelSurfaces(scene, assets.meshes, surfaces);
     return { assets, prepared };
   } catch (error) {
     assets.dispose();
@@ -330,6 +336,7 @@ export function unitCubeInstance(
 export async function loadModelAsset(
   scene: Scene,
   graphics: ModelGraphics,
+  surfaces?: SurfaceStyle,
 ): Promise<ModelAsset> {
   validateModelGraphics(graphics);
   const { assets, prepared } = await loadContainer(
@@ -380,6 +387,7 @@ export async function loadModelAsset(
       );
       return { idle, activities, topHeight };
     },
+    resolveSurfaces(surfaces, graphics.surfaces),
   );
   const { idle, activities } = prepared;
   const used = [...(idle ? [idle] : []), ...activities.map(([, clip]) => clip)];

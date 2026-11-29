@@ -74,7 +74,10 @@ the crisis their conflict helped release.
 - Model geometry, materials, skeletons, and animations are generated offline
   into glTF 2.0 binary assets (`.glb`). Texture files, including sprite sheets,
   are generated offline into PNGs. Seeded generators are the source of truth;
-  committed output must match them. No hand-authored binary art is required.
+  committed output must match them. The exceptions are AI-generated images
+  made for this project: title and faction illustrations, the application
+  icon, and tiling model surface textures that content binds to GLB
+  materials. Production portraits are rendered from the models by script.
 - Infantry and wolves use skeletal GLBs; vehicles and building machinery may
   use articulated node clips. Content packs reference the generated files.
   Terrain heightfields and placement transforms remain map-dependent rendering

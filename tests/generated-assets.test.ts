@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { PNG } from "pngjs";
 import { expect, test } from "vitest";
@@ -26,7 +26,10 @@ test.each(assets)(
   GENERATION_TIMEOUT_MS,
 );
 
-test("every file asset has a generator", () => {
+// Surface textures are authored images rather than generated output.
+const isAuthored = (path: string) => path.startsWith("textures/");
+
+test("every generated file asset has a generator", () => {
   const files = readdirSync("public/assets", {
     recursive: true,
     withFileTypes: true,
@@ -37,7 +40,8 @@ test("every file asset has a generator", () => {
         .split(sep)
         .join("/"),
     );
-  expect(files.sort()).toEqual(assets.map(([path]) => path).sort());
+  const generated = files.filter((path) => !isAuthored(path));
+  expect(generated.sort()).toEqual(assets.map(([path]) => path).sort());
 });
 
 test.each(families.flatMap(([, family]) => Object.entries(family.clips ?? {})))(
@@ -47,14 +51,21 @@ test.each(families.flatMap(([, family]) => Object.entries(family.clips ?? {})))(
   },
 );
 
-// Only the bundled pack is required to use local registered generators.
-test("every base-pack asset URL names a registered generated file", () => {
+// Only the bundled pack is required to use local registered or authored files.
+test("every base-pack asset URL names a registered or authored file", () => {
   const registered = new Set(assets.map(([path]) => `assets/${path}`));
   const visit = (value: unknown) => {
     if (!value || typeof value !== "object") return;
     for (const [key, child] of Object.entries(value)) {
       if (key === "url")
-        expect(registered.has(child), String(child)).toBe(true);
+        expect(
+          registered.has(child) ||
+            (typeof child === "string" &&
+              child.startsWith("assets/") &&
+              isAuthored(child.slice("assets/".length)) &&
+              existsSync(`public/${child}`)),
+          String(child),
+        ).toBe(true);
       else visit(child);
     }
   };

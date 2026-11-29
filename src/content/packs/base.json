@@ -1282,6 +1282,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/circle-healer.glb",
+          "surfaces": {
+            "circle-healer-body": "circle-infantry-cloth",
+            "circle-healer-armor": "circle-infantry-armor",
+            "circle-healer-owner": "circle-infantry-owner"
+          },
           "bounds": {
             "radius": 0.6,
             "height": 1.95
@@ -1326,6 +1331,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/circle-artificer.glb",
+          "surfaces": {
+            "circle-artificer-body": "circle-infantry-cloth",
+            "circle-artificer-armor": "circle-infantry-armor",
+            "circle-artificer-owner": "circle-infantry-owner"
+          },
           "bounds": {
             "radius": 0.55,
             "height": 1.95
@@ -1377,6 +1387,14 @@
       "model": {
         "glb": {
           "url": "assets/models/circle-briar-ram.glb",
+          "surfaces": {
+            "ram-joints": "circle-ram-joints",
+            "ram-foliage": "circle-foliage",
+            "ram-armor": "circle-ram-armor",
+            "ram-bark": "circle-ram-bark",
+            "ram-owner": "circle-owner",
+            "ram-damage-critical-splinter": "circle-splinter"
+          },
           "bounds": {
             "radius": 0.8,
             "height": 1.45
@@ -1413,6 +1431,14 @@
         "color": [0.38, 0.29, 0.18],
         "glb": {
           "url": "assets/models/circle-thornspire.glb",
+          "surfaces": {
+            "circle-thornspire-wood": "circle-wood",
+            "circle-thornspire-leaves": "circle-leaves",
+            "circle-thornspire-roots": "circle-roots",
+            "circle-thornspire-owner": "circle-owner",
+            "circle-thornspire-damage-critical-splinter": "circle-splinter",
+            "circle-thornspire-damage-critical-wilted": "circle-wilted"
+          },
           "idle": "idle",
           "aimNode": "circle-thornspire-crown",
           "activities": {
@@ -1459,6 +1485,14 @@
         "color": [0.38, 0.29, 0.18],
         "glb": {
           "url": "assets/models/circle-construct-nursery.glb",
+          "surfaces": {
+            "circle-construct-nursery-leaves": "circle-leaves",
+            "circle-construct-nursery-roots": "circle-roots",
+            "circle-construct-nursery-wood": "circle-wood",
+            "circle-construct-nursery-owner": "circle-owner",
+            "circle-construct-nursery-damage-critical-splinter": "circle-splinter",
+            "circle-construct-nursery-damage-critical-wilted": "circle-wilted"
+          },
           "idle": "idle",
           "activities": {
             "exit": "exit"
@@ -1517,6 +1551,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/circle-sentinel.glb",
+          "surfaces": {
+            "circle-sentinel-body": "circle-infantry-cloth",
+            "circle-sentinel-armor": "circle-infantry-armor",
+            "circle-sentinel-owner": "circle-infantry-owner"
+          },
           "bounds": {
             "radius": 0.58,
             "height": 2.25
@@ -1558,6 +1597,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/circle-wayfinder.glb",
+          "surfaces": {
+            "circle-wayfinder-body": "circle-infantry-cloth",
+            "circle-wayfinder-armor": "circle-infantry-armor",
+            "circle-wayfinder-owner": "circle-infantry-owner"
+          },
           "bounds": {
             "radius": 0.5,
             "height": 1.9
@@ -1594,6 +1638,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/arc-trooper.glb",
+          "surfaces": {
+            "arc-trooper-armor": "arc-infantry-armor",
+            "arc-trooper-body": "arc-infantry-cloth",
+            "arc-trooper-owner": "arc-infantry-owner"
+          },
           "bounds": {
             "radius": 0.45,
             "height": 1.95
@@ -1643,6 +1692,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/arc-scout.glb",
+          "surfaces": {
+            "arc-scout-armor": "arc-infantry-armor",
+            "arc-scout-body": "arc-infantry-cloth",
+            "arc-scout-owner": "arc-infantry-owner"
+          },
           "bounds": {
             "radius": 0.4,
             "height": 1.65
@@ -1674,6 +1728,12 @@
         "color": [0.28, 0.38, 0.42],
         "glb": {
           "url": "assets/models/command-center.glb",
+          "surfaces": {
+            "armor": "arc-armor",
+            "owner": "arc-owner",
+            "trim": "arc-trim",
+            "equipment": "arc-equipment"
+          },
           "idle": "idle"
         }
       }
@@ -1693,6 +1753,13 @@
         "color": [0.28, 0.34, 0.26],
         "glb": {
           "url": "assets/models/barracks.glb",
+          "surfaces": {
+            "hull": "arc-hull",
+            "trim": "arc-trim",
+            "frame": "arc-frame",
+            "armor": "arc-armor",
+            "owner": "arc-owner"
+          },
           "idle": "idle",
           "activities": {
             "exit": "exit"
@@ -1723,6 +1790,14 @@
         "color": [0.45, 0.38, 0.22],
         "glb": {
           "url": "assets/models/refinery.glb",
+          "surfaces": {
+            "trim": "arc-trim",
+            "steel": "arc-steel",
+            "bay": "arc-frame",
+            "hull": "arc-hull",
+            "owner": "arc-owner",
+            "safety": "arc-safety"
+          },
           "idle": "idle",
           "activities": {
             "exit": "exit",
@@ -1773,6 +1848,13 @@
         "color": [0.3, 0.36, 0.42],
         "glb": {
           "url": "assets/models/relay.glb",
+          "surfaces": {
+            "receiver": "arc-receiver",
+            "frame": "arc-frame",
+            "trim": "arc-trim",
+            "owner": "arc-owner",
+            "armor": "arc-armor"
+          },
           "idle": "idle"
         }
       }
@@ -1794,6 +1876,12 @@
         "color": [0.32, 0.38, 0.3],
         "glb": {
           "url": "assets/models/sentry.glb",
+          "surfaces": {
+            "trim": "arc-trim",
+            "armor": "arc-armor",
+            "frame": "arc-frame",
+            "owner": "arc-owner"
+          },
           "idle": "idle",
           "aimNode": "sentry-turret",
           "activities": {
@@ -1822,6 +1910,12 @@
       "model": {
         "glb": {
           "url": "assets/models/harvester.glb",
+          "surfaces": {
+            "harvester-frame": "harvester-frame",
+            "harvester-steel": "harvester-steel",
+            "harvester-owner": "harvester-owner",
+            "harvester-tracks": "harvester-tracks"
+          },
           "rig": "rigid",
           "bounds": {
             "radius": 0.72,
@@ -1855,6 +1949,12 @@
       "model": {
         "glb": {
           "url": "assets/models/wolf.glb",
+          "surfaces": {
+            "wolf-coat": "wolf-fur",
+            "wolf-fur": "wolf-fur",
+            "wolf-cream": "wolf-fur",
+            "wolf-dark": "wolf-fur"
+          },
           "bounds": {
             "radius": 0.5,
             "height": 0.95
@@ -1899,6 +1999,12 @@
       "model": {
         "glb": {
           "url": "assets/models/wolf.glb",
+          "surfaces": {
+            "wolf-coat": "wolf-fur",
+            "wolf-fur": "wolf-fur",
+            "wolf-cream": "wolf-fur",
+            "wolf-dark": "wolf-fur"
+          },
           "bounds": {
             "radius": 0.625,
             "height": 1.1875
@@ -1946,6 +2052,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/circle-cultivator.glb",
+          "surfaces": {
+            "circle-cultivator-body": "circle-infantry-cloth",
+            "circle-cultivator-armor": "circle-infantry-armor",
+            "circle-cultivator-owner": "circle-infantry-owner"
+          },
           "bounds": {
             "radius": 0.6,
             "height": 1.95
@@ -1991,6 +2102,14 @@
         "color": [0.38, 0.29, 0.18],
         "glb": {
           "url": "assets/models/circle-heartgrove.glb",
+          "surfaces": {
+            "circle-heartgrove-leaves": "circle-leaves",
+            "circle-heartgrove-roots": "circle-roots",
+            "circle-heartgrove-wood": "circle-wood",
+            "circle-heartgrove-owner": "circle-owner",
+            "circle-heartgrove-damage-critical-splinter": "circle-splinter",
+            "circle-heartgrove-damage-critical-wilted": "circle-wilted"
+          },
           "idle": "idle",
           "activities": {
             "exit": "exit"
@@ -2041,6 +2160,14 @@
         "color": [0.38, 0.29, 0.18],
         "glb": {
           "url": "assets/models/circle-conservatory.glb",
+          "surfaces": {
+            "circle-conservatory-roots": "circle-roots",
+            "circle-conservatory-wood": "circle-wood",
+            "circle-conservatory-leaves": "circle-leaves",
+            "circle-conservatory-owner": "circle-owner",
+            "circle-conservatory-damage-critical-splinter": "circle-splinter",
+            "circle-conservatory-damage-critical-wilted": "circle-wilted"
+          },
           "idle": "idle"
         },
         "rubble": "living-rubble"
@@ -2078,6 +2205,14 @@
         "color": [0.38, 0.29, 0.18],
         "glb": {
           "url": "assets/models/circle-musterhall.glb",
+          "surfaces": {
+            "circle-musterhall-leaves": "circle-leaves",
+            "circle-musterhall-roots": "circle-roots",
+            "circle-musterhall-wood": "circle-wood",
+            "circle-musterhall-owner": "circle-owner",
+            "circle-musterhall-damage-critical-splinter": "circle-splinter",
+            "circle-musterhall-damage-critical-wilted": "circle-wilted"
+          },
           "idle": "idle",
           "activities": {
             "exit": "exit"
@@ -2133,6 +2268,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/arc-medic.glb",
+          "surfaces": {
+            "arc-medic-armor": "arc-infantry-armor",
+            "arc-medic-body": "arc-infantry-cloth",
+            "arc-medic-owner": "arc-infantry-owner"
+          },
           "bounds": {
             "radius": 0.75,
             "height": 1.9
@@ -2170,6 +2310,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/arc-mechanic.glb",
+          "surfaces": {
+            "arc-mechanic-armor": "arc-infantry-armor",
+            "arc-mechanic-owner": "arc-infantry-owner",
+            "arc-mechanic-body": "arc-infantry-cloth"
+          },
           "bounds": {
             "radius": 0.7,
             "height": 2
@@ -2202,6 +2347,11 @@
       "model": {
         "glb": {
           "url": "assets/actors/arc-demolition-trooper.glb",
+          "surfaces": {
+            "arc-demolition-trooper-armor": "arc-infantry-armor",
+            "arc-demolition-trooper-body": "arc-infantry-cloth",
+            "arc-demolition-trooper-owner": "arc-infantry-owner"
+          },
           "bounds": {
             "radius": 0.45,
             "height": 1.95
@@ -2330,6 +2480,342 @@
         }
       ],
       "playback": "once"
+    }
+  },
+  "surfaces": {
+    "textures": {
+      "arc-armor": {
+        "url": "assets/textures/arc-armor.jpg",
+        "relief": 2.4
+      },
+      "arc-cloth": {
+        "url": "assets/textures/arc-cloth.jpg",
+        "relief": 2.6
+      },
+      "arc-trim": {
+        "url": "assets/textures/arc-trim.jpg",
+        "relief": 1.8
+      },
+      "circle-bark": {
+        "url": "assets/textures/circle-bark.jpg",
+        "relief": 2.5
+      },
+      "circle-canopy": {
+        "url": "assets/textures/circle-canopy.jpg",
+        "relief": 2.0
+      },
+      "circle-cloth": {
+        "url": "assets/textures/circle-cloth.jpg",
+        "relief": 2.6
+      },
+      "wolf-fur": {
+        "url": "assets/textures/wolf-fur.jpg",
+        "relief": 2.5
+      }
+    },
+    "finishes": {
+      "arc-armor": {
+        "texture": "arc-armor",
+        "tint": [0.78, 0.88, 0.92],
+        "metallic": 0.38,
+        "roughness": 0.54,
+        "uvScale": 0.8
+      },
+      "arc-trim": {
+        "texture": "arc-trim",
+        "tint": [0.92, 0.95, 0.92],
+        "metallic": 0.25,
+        "roughness": 0.58,
+        "uvScale": 0.8
+      },
+      "arc-equipment": {
+        "texture": "arc-armor",
+        "tint": [0.42, 0.5, 0.54],
+        "metallic": 0.45,
+        "roughness": 0.52,
+        "uvScale": 0.8
+      },
+      "arc-hull": {
+        "texture": "arc-armor",
+        "tint": [0.68, 0.74, 0.68],
+        "metallic": 0.36,
+        "roughness": 0.56,
+        "uvScale": 0.8
+      },
+      "arc-steel": {
+        "texture": "arc-armor",
+        "tint": [0.74, 0.84, 0.88],
+        "metallic": 0.42,
+        "roughness": 0.5,
+        "uvScale": 0.8
+      },
+      "arc-frame": {
+        "texture": "arc-armor",
+        "tint": [0.42, 0.48, 0.52],
+        "metallic": 0.44,
+        "roughness": 0.54,
+        "uvScale": 0.9
+      },
+      "arc-receiver": {
+        "texture": "arc-trim",
+        "tint": [0.64, 0.82, 0.86],
+        "metallic": 0.42,
+        "roughness": 0.48,
+        "uvScale": 0.9
+      },
+      "arc-safety": {
+        "texture": "arc-trim",
+        "tint": [0.98, 0.72, 0.3],
+        "metallic": 0.2,
+        "roughness": 0.56,
+        "uvScale": 1.0
+      },
+      "arc-owner": {
+        "texture": "arc-armor",
+        "detail": true,
+        "metallic": 0.26,
+        "roughness": 0.5,
+        "uvScale": 1.0
+      },
+      "harvester-steel": {
+        "texture": "arc-trim",
+        "tint": [0.96, 0.68, 0.28],
+        "metallic": 0.36,
+        "roughness": 0.5,
+        "uvScale": 1.35
+      },
+      "harvester-frame": {
+        "texture": "arc-armor",
+        "tint": [0.58, 0.66, 0.7],
+        "metallic": 0.42,
+        "roughness": 0.54,
+        "uvScale": 1.35
+      },
+      "harvester-tracks": {
+        "texture": "arc-armor",
+        "tint": [0.36, 0.4, 0.44],
+        "metallic": 0.3,
+        "roughness": 0.7,
+        "uvScale": 2.0
+      },
+      "harvester-owner": {
+        "texture": "arc-armor",
+        "detail": true,
+        "metallic": 0.28,
+        "roughness": 0.48,
+        "uvScale": 1.4
+      },
+      "rubble-armor": {
+        "texture": "arc-armor",
+        "tint": [0.7, 0.78, 0.8],
+        "metallic": 0.34,
+        "roughness": 0.66,
+        "uvScale": 0.9
+      },
+      "rubble-metal": {
+        "texture": "arc-armor",
+        "tint": [0.46, 0.52, 0.56],
+        "metallic": 0.4,
+        "roughness": 0.64,
+        "uvScale": 0.9
+      },
+      "rubble-concrete": {
+        "texture": "arc-trim",
+        "tint": [0.58, 0.58, 0.54],
+        "metallic": 0.08,
+        "roughness": 0.82,
+        "uvScale": 1.0
+      },
+      "rubble-scorched": {
+        "texture": "arc-trim",
+        "detail": true,
+        "metallic": 0.12,
+        "roughness": 0.84,
+        "uvScale": 1.1
+      },
+      "scaffold-frame": {
+        "texture": "arc-armor",
+        "detail": true,
+        "metallic": 0.46,
+        "roughness": 0.52,
+        "uvScale": 1.4
+      },
+      "scaffold-fittings": {
+        "texture": "arc-trim",
+        "detail": true,
+        "metallic": 0.42,
+        "roughness": 0.48,
+        "uvScale": 1.6
+      },
+      "scaffold-safety": {
+        "texture": "arc-trim",
+        "detail": true,
+        "metallic": 0.18,
+        "roughness": 0.56,
+        "uvScale": 1.6
+      },
+      "salvage-shell": {
+        "texture": "arc-armor",
+        "tint": [0.76, 0.82, 0.78],
+        "metallic": 0.38,
+        "roughness": 0.56,
+        "uvScale": 1.4
+      },
+      "salvage-frame": {
+        "texture": "arc-armor",
+        "tint": [0.4, 0.44, 0.48],
+        "metallic": 0.45,
+        "roughness": 0.54,
+        "uvScale": 1.6
+      },
+      "materials-bed": {
+        "texture": "arc-trim",
+        "tint": [0.44, 0.42, 0.38],
+        "metallic": 0.05,
+        "roughness": 0.88,
+        "uvScale": 1.2
+      },
+      "materials": {
+        "texture": "arc-trim",
+        "uvScale": 2.0
+      },
+      "foundation": {
+        "texture": "arc-trim",
+        "uvScale": 1.0
+      },
+      "arc-infantry-armor": {
+        "texture": "arc-armor",
+        "detail": true,
+        "metallic": 0.38,
+        "roughness": 0.44,
+        "uvScale": 1.8
+      },
+      "arc-infantry-cloth": {
+        "texture": "arc-cloth",
+        "detail": true,
+        "metallic": 0.02,
+        "roughness": 0.82,
+        "uvScale": 1.8
+      },
+      "arc-infantry-owner": {
+        "texture": "arc-armor",
+        "detail": true,
+        "metallic": 0.24,
+        "roughness": 0.48,
+        "uvScale": 1.8
+      },
+      "circle-owner": {
+        "texture": "circle-bark",
+        "detail": true,
+        "metallic": 0.06,
+        "roughness": 0.58,
+        "uvScale": 1.2
+      },
+      "circle-ram-armor": {
+        "texture": "circle-bark",
+        "tint": [0.98, 0.92, 0.76],
+        "metallic": 0.04,
+        "roughness": 0.62,
+        "uvScale": 1.1
+      },
+      "circle-ram-bark": {
+        "texture": "circle-bark",
+        "tint": [0.56, 0.42, 0.28],
+        "metallic": 0.04,
+        "roughness": 0.74,
+        "uvScale": 1.2
+      },
+      "circle-ram-joints": {
+        "texture": "circle-bark",
+        "tint": [0.42, 0.3, 0.2],
+        "metallic": 0.04,
+        "roughness": 0.78,
+        "uvScale": 1.4
+      },
+      "circle-wood": {
+        "texture": "circle-bark",
+        "tint": [0.96, 0.92, 0.82],
+        "metallic": 0.04,
+        "roughness": 0.68,
+        "uvScale": 0.65
+      },
+      "circle-roots": {
+        "texture": "circle-bark",
+        "tint": [0.48, 0.38, 0.26],
+        "metallic": 0.04,
+        "roughness": 0.78,
+        "uvScale": 0.65
+      },
+      "circle-leaves": {
+        "texture": "circle-canopy",
+        "tint": [0.88, 0.98, 0.9],
+        "metallic": 0.04,
+        "roughness": 0.66,
+        "uvScale": 0.65
+      },
+      "circle-foliage": {
+        "texture": "circle-canopy",
+        "tint": [0.88, 0.98, 0.9],
+        "metallic": 0.04,
+        "roughness": 0.66,
+        "uvScale": 1.1
+      },
+      "circle-splinter": {
+        "texture": "circle-bark",
+        "detail": true,
+        "metallic": 0.04,
+        "roughness": 0.78,
+        "uvScale": 1.0
+      },
+      "circle-wilted": {
+        "texture": "circle-canopy",
+        "detail": true,
+        "metallic": 0.04,
+        "roughness": 0.76,
+        "uvScale": 1.0
+      },
+      "circle-petals": {
+        "texture": "circle-cloth",
+        "detail": true,
+        "metallic": 0.0,
+        "roughness": 0.56,
+        "uvScale": 1.4
+      },
+      "circle-infantry-armor": {
+        "texture": "circle-bark",
+        "detail": true,
+        "metallic": 0.06,
+        "roughness": 0.5,
+        "uvScale": 1.7
+      },
+      "circle-infantry-cloth": {
+        "texture": "circle-cloth",
+        "detail": true,
+        "metallic": 0.0,
+        "roughness": 0.82,
+        "uvScale": 1.6
+      },
+      "circle-infantry-owner": {
+        "texture": "circle-cloth",
+        "detail": true,
+        "metallic": 0.04,
+        "roughness": 0.62,
+        "uvScale": 1.6
+      },
+      "wolf-fur": {
+        "texture": "wolf-fur",
+        "detail": true,
+        "metallic": 0.0,
+        "roughness": 0.88,
+        "uvScale": 2.2
+      },
+      "bird-plumage": {
+        "texture": "wolf-fur",
+        "detail": true,
+        "metallic": 0.0,
+        "roughness": 0.78,
+        "uvScale": 2.8
+      }
     }
   },
   "terrain": {
@@ -2605,7 +3091,10 @@
     }
   },
   "props": {
-    "strike": { "url": "assets/models/strike.glb" },
+    "strike": {
+      "url": "assets/models/strike.glb",
+      "surfaces": { "strike-wood": "circle-wood" }
+    },
     "rocket": {
       "url": "assets/models/rocket.glb"
     },
@@ -2614,19 +3103,40 @@
       "idle": "burst"
     },
     "foundation": {
-      "url": "assets/models/foundation.glb"
+      "url": "assets/models/foundation.glb",
+      "surfaces": { "foundation": "foundation" }
     },
     "scaffold": {
-      "url": "assets/models/scaffold.glb"
+      "url": "assets/models/scaffold.glb",
+      "surfaces": {
+        "scaffold-frame": "scaffold-frame",
+        "scaffold-fittings": "scaffold-fittings",
+        "scaffold-safety": "scaffold-safety"
+      }
     },
     "rubble": {
-      "url": "assets/models/rubble.glb"
+      "url": "assets/models/rubble.glb",
+      "surfaces": {
+        "rubble-concrete": "rubble-concrete",
+        "rubble-scorched": "rubble-scorched",
+        "rubble-armor": "rubble-armor",
+        "rubble-metal": "rubble-metal"
+      }
     },
     "materials-mound": {
-      "url": "assets/models/materials-mound.glb"
+      "url": "assets/models/materials-mound.glb",
+      "surfaces": {
+        "materials": "materials",
+        "materials-bright": "materials",
+        "materials-bed": "materials-bed"
+      }
     },
     "salvage": {
       "url": "assets/models/salvage.glb",
+      "surfaces": {
+        "salvage-shell": "salvage-shell",
+        "salvage-frame": "salvage-frame"
+      },
       "idle": "idle"
     },
     "tracer": {
@@ -2651,6 +3161,10 @@
     },
     "bird": {
       "url": "assets/models/bird.glb",
+      "surfaces": {
+        "plumage": "bird-plumage",
+        "flight-feathers": "bird-plumage"
+      },
       "idle": "flap"
     },
     "regeneration": {
@@ -2659,13 +3173,24 @@
     },
     "cultivation-site": {
       "url": "assets/models/cultivation-site.glb",
+      "surfaces": {
+        "cultivation-site-roots": "circle-roots",
+        "cultivation-site-leaves": "circle-leaves",
+        "cultivation-site-petals": "circle-petals",
+        "cultivation-site-foliage": "circle-foliage"
+      },
       "idle": "idle"
     },
     "leaf": {
       "url": "assets/models/leaf.glb"
     },
     "living-rubble": {
-      "url": "assets/models/living-rubble.glb"
+      "url": "assets/models/living-rubble.glb",
+      "surfaces": {
+        "living-rubble-wood": "circle-wood",
+        "living-rubble-roots": "circle-roots",
+        "living-rubble-leaves": "circle-leaves"
+      }
     },
     "fragment": {
       "url": "assets/models/fragment.glb"
