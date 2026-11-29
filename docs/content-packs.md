@@ -76,7 +76,7 @@ bundled packs through the same parser future mod packs will use.
     order; omitted values use zero, and ties retain actor definition order.
     Build actions require a footprint; train actions require movement and no
     footprint. Construction ordering does not reorder unit cards.
-  - Optional `portrait` selects an original SVG production illustration from
+  - Optional `portrait` selects a production card illustration from
     `PORTRAIT_IDS` in `content/presentation.ts`. Circle actors bind distinct
     portraits. Omitted portraits fall back to a generic gameplay-role icon.
   - `attackEffect` is `"tracer"`, `"bolt"` (violet Circle focus fire),
@@ -125,6 +125,14 @@ bundled packs through the same parser future mod packs will use.
   `fragment`, `leak`, `salvage`, `tracer`, `rocket`, `rocket-impact`, `bolt`,
   `bite`, `strike`, `smoke`, `fire`, `wound`, `regeneration`, and `bird` GLBs
   with `url` and an optional `idle` clip.
+- `surfaces.textures` maps IDs to tiling images with a `url` and the `relief`
+  of the normal map derived from them. `surfaces.finishes` maps IDs to a
+  `texture`, its `uvScale` in repeats per model unit, optional `metallic` and
+  `roughness`, and either a `tint` that replaces albedo with the texture or
+  `detail: true`, which multiplies a bright grayscale detail map over vertex
+  and owner colors. Any actor, building, or prop GLB may add `surfaces`,
+  mapping its material names to finish IDs; unbound materials keep their
+  look. The schema lives in `src/content/surfaces.ts`.
 - `materialsStages` lists `{ above, scale }` in descending order. A remaining
   fraction strictly greater than `above` uses that scale. Cutoffs lie in
   `[0, 1)`, scales are positive and decrease, and the last cutoff is zero.
@@ -151,6 +159,8 @@ bundled packs through the same parser future mod packs will use.
   0.5 and 1.25; the rock layer fades in between 0.7 and 1.4.
 - `terrain.layers` lists, for each terrain type, its layers from the bottom:
   - `variation` adds a gentle per-tile tint.
+  - `variants` lists alternate tile types picked per texture repeat to break
+    up tiling; they must share the primary type's `slot` and `scale`.
   - `coverage` shows the layer on that share of tiles in a fixed pattern.
   - `shoreFade` fades the layer from the terrain's edge to its center using
     `terrain.shore`.

@@ -37,10 +37,13 @@ without it remain silent. The parser validates references and playback policies.
   replaces the global events it names for the whole mission; other events and
   unknown factions use `audio.events`. The base pack gives Circle players
   chimes for `command.accepted`, `command.invalid`, and `trained`.
-- `audio.music` names `default` and optional `combat` cues, plus `holdSeconds`
-  of simulation time to retain combat music after visible combat or an attack
-  on the player's actors. Music cues loop and have no spatial range.
-  Optional `factions` maps faction IDs to `{ default, combat? }` arrangements.
+- `audio.music` names `default` and optional `combat` and `title` cues, plus
+  `holdSeconds` of simulation time to retain combat music after visible combat
+  or an attack on the player's actors. Music cues loop and have no spatial
+  range.
+  Optional `factions` maps faction IDs to `{ default, combat?, title? }`
+  arrangements. Outside a mission the top-level `title` plays; choosing a
+  faction in mission setup plays its `title`, else its `default`, in phase.
   The player's faction selects its arrangement for the whole mission,
   including loaded saves; unknown factions use the default arrangement.
   Set `synchronized: true` on an arrangement whose loops have the same

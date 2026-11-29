@@ -339,9 +339,37 @@ test.each([
     "graphics",
   ],
   [
+    "an unknown surface finish binding",
+    (pack: any) => {
+      pack.props.foundation.surfaces = { foundation: "missing-finish" };
+    },
+    "surface finish",
+  ],
+  [
+    "a surface finish with an unknown texture",
+    (pack: any) => {
+      pack.surfaces.finishes.foundation.texture = "missing-texture";
+    },
+    "surface finish",
+  ],
+  [
+    "a surface finish that both tints and details",
+    (pack: any) => {
+      pack.surfaces.finishes["arc-owner"].tint = [1, 1, 1];
+    },
+    "surface finish",
+  ],
+  [
     "unknown terrain layer variant",
     (pack: any) => {
       pack.terrain.layers.plain[2].variants = ["missing-grass"];
+    },
+    "variants",
+  ],
+  [
+    "terrain layer variant with another texture scale",
+    (pack: any) => {
+      pack.terrain.tileTypes["grass-sparse-b"].graphics.scale.u = 0.5;
     },
     "variants",
   ],
@@ -582,3 +610,13 @@ test.each(["unknown", "", ["circle-sentinel"]])(
     ).toThrow("unknown portrait");
   },
 );
+
+test("accepts terrain layer variants whose implicit scale matches explicit unit scale", () => {
+  expect(
+    withEdit((pack) => {
+      delete pack.terrain.tileTypes["grass-sparse"].graphics.scale;
+      pack.terrain.tileTypes["grass-sparse-b"].graphics.scale = { u: 1, v: 1 };
+      delete pack.terrain.tileTypes["grass-sparse-c"].graphics.scale;
+    }),
+  ).not.toThrow();
+});

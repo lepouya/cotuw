@@ -151,13 +151,22 @@ export function validateTerrainStyle(
         throw invalid(
           `styles ${typeId} with unknown tile type "${rule?.tileType}"`,
         );
+      // Variants swap per texture repeat, so they share its slot and scale.
+      const primary = style.tileTypes[rule.tileType]!;
+      const scale = primary.graphics?.scale;
       if (
         rule.variants !== undefined &&
         (!Array.isArray(rule.variants) ||
-          rule.variants.some(
-            (variant: unknown) =>
-              !isId(variant) || !hasOwn(style.tileTypes, variant),
-          ))
+          rule.variants.some((variant: unknown) => {
+            if (!isId(variant) || !hasOwn(style.tileTypes, variant))
+              return true;
+            const { slot, graphics } = style.tileTypes[variant]!;
+            return (
+              slot !== primary.slot ||
+              (graphics?.scale?.u ?? 1) !== (scale?.u ?? 1) ||
+              (graphics?.scale?.v ?? 1) !== (scale?.v ?? 1)
+            );
+          }))
       )
         throw invalid(`styles ${typeId} with invalid tile type variants`);
       if (
