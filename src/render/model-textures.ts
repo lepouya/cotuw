@@ -9,35 +9,48 @@ import {
 } from "@babylonjs/core";
 
 import arcArmorUrl from "./textures/arc-armor.jpg";
+import arcClothUrl from "./textures/arc-cloth.jpg";
 import arcTrimUrl from "./textures/arc-trim.jpg";
 import circleBarkUrl from "./textures/circle-bark.jpg";
 import circleCanopyUrl from "./textures/circle-canopy.jpg";
+import circleClothUrl from "./textures/circle-cloth.jpg";
 
 import type { AbstractMesh, BaseTexture, Scene } from "@babylonjs/core";
 
-type TextureKey = "arcArmor" | "arcTrim" | "circleBark" | "circleCanopy";
+type TextureKey =
+  | "arcArmor"
+  | "arcCloth"
+  | "arcTrim"
+  | "circleBark"
+  | "circleCanopy"
+  | "circleCloth";
 
 type SurfaceSpec = {
   key: TextureKey;
-  /** Omit to keep authored vertex colors and apply only the normal map. */
+  /** Replaces albedo with the tinted texture; omit to preserve authored colors. */
   tint?: readonly [number, number, number];
+  /** Multiplies a bright neutral grayscale detail map over vertex/owner colors. */
+  detailAlbedo?: boolean;
   metallic?: number;
   roughness?: number;
   uvScale: number;
 };
 
 type CachedTexture = {
-  albedo: Texture;
+  albedo?: Texture;
+  detail?: BaseTexture;
   bump?: BaseTexture;
   ready: Promise<void>;
 };
 
 const TEXTURE_DEFS: Record<TextureKey, { url: string; bumpStrength: number }> =
   {
-    arcArmor: { url: arcArmorUrl, bumpStrength: 2.2 },
+    arcArmor: { url: arcArmorUrl, bumpStrength: 2.4 },
+    arcCloth: { url: arcClothUrl, bumpStrength: 2.6 },
     arcTrim: { url: arcTrimUrl, bumpStrength: 1.8 },
-    circleBark: { url: circleBarkUrl, bumpStrength: 2.4 },
+    circleBark: { url: circleBarkUrl, bumpStrength: 2.5 },
     circleCanopy: { url: circleCanopyUrl, bumpStrength: 2.0 },
+    circleCloth: { url: circleClothUrl, bumpStrength: 2.6 },
   };
 
 const EXACT_SURFACES: Readonly<Record<string, SurfaceSpec>> = {
@@ -240,9 +253,57 @@ const SUFFIX_SURFACES: readonly (readonly [string, SurfaceSpec])[] = [
   ],
 ];
 
-// Infantry bodies use vertex colors; apply only normal-map grain so hues stay intact.
-const ARC_INFANTRY_BODY: SurfaceSpec = { key: "arcArmor", uvScale: 2.8 };
-const CIRCLE_INFANTRY_BODY: SurfaceSpec = { key: "circleBark", uvScale: 2.6 };
+// Infantry use vertex/owner colors; bright neutral detail maps preserve hues.
+const INFANTRY_SURFACES: Readonly<
+  Record<string, Readonly<Record<string, SurfaceSpec>>>
+> = {
+  arc: {
+    armor: {
+      key: "arcArmor",
+      detailAlbedo: true,
+      metallic: 0.38,
+      roughness: 0.44,
+      uvScale: 1.8,
+    },
+    body: {
+      key: "arcCloth",
+      detailAlbedo: true,
+      metallic: 0.02,
+      roughness: 0.82,
+      uvScale: 1.8,
+    },
+    owner: {
+      key: "arcArmor",
+      detailAlbedo: true,
+      metallic: 0.24,
+      roughness: 0.48,
+      uvScale: 1.8,
+    },
+  },
+  circle: {
+    armor: {
+      key: "circleBark",
+      detailAlbedo: true,
+      metallic: 0.06,
+      roughness: 0.5,
+      uvScale: 1.7,
+    },
+    body: {
+      key: "circleCloth",
+      detailAlbedo: true,
+      metallic: 0.0,
+      roughness: 0.82,
+      uvScale: 1.6,
+    },
+    owner: {
+      key: "circleCloth",
+      detailAlbedo: true,
+      metallic: 0.04,
+      roughness: 0.62,
+      uvScale: 1.6,
+    },
+  },
+};
 
 // Scene-scoped textures live outside AssetContainer.textures and are disposed
 // when their scene disposes, so unloading one container cannot free shared maps.
@@ -252,9 +313,13 @@ function matchSurface(materialName: string): SurfaceSpec | undefined {
   const name = materialName.toLowerCase();
   const exact = EXACT_SURFACES[name];
   if (exact) return exact;
-  if (name.endsWith("-body")) {
-    if (name.startsWith("arc-")) return ARC_INFANTRY_BODY;
-    if (name.startsWith("circle-")) return CIRCLE_INFANTRY_BODY;
+  const dash = name.indexOf("-");
+  const lastDash = name.lastIndexOf("-");
+  if (dash > 0 && lastDash > dash) {
+    const faction = name.slice(0, dash);
+    const part = name.slice(lastDash + 1);
+    const infantry = INFANTRY_SURFACES[faction]?.[part];
+    if (infantry) return infantry;
   }
   for (const [suffix, spec] of SUFFIX_SURFACES) {
     if (name === suffix || name.endsWith(`-${suffix}`)) return spec;
@@ -306,14 +371,14 @@ function applyBoxUVs(mesh: AbstractMesh, scale: number) {
   mesh.setVerticesData(VertexBuffer.UVKind, uvs, true);
 }
 
-/** Derives a tileable tangent-space normal map directly into a RawTexture. */
-async function buildNormalMap(
+/** Derives tileable normal and bright neutral detail maps in one canvas pass. */
+async function buildSurfaceMaps(
   scene: Scene,
   url: string,
   strength: number,
-): Promise<BaseTexture | undefined> {
+): Promise<{ bump?: BaseTexture; detail?: BaseTexture }> {
   if (typeof Image === "undefined" || typeof document === "undefined")
-    return undefined;
+    return {};
   const image = new Image();
   image.crossOrigin = "anonymous";
   await new Promise<void>((resolve, reject) => {
@@ -321,48 +386,73 @@ async function buildNormalMap(
     image.onerror = () => reject(new Error(`Could not load ${url}`));
     image.src = url;
   });
-  if (scene.isDisposed) return undefined;
+  if (scene.isDisposed) return {};
   const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext("2d");
-  if (!context) return undefined;
+  if (!context) return {};
   context.drawImage(image, 0, 0, size, size);
   const source = context.getImageData(0, 0, size, size).data;
-  const luma = (x: number, y: number) => {
-    const idx = (((y + size) % size) * size + ((x + size) % size)) * 4;
-    return (
+  const lumas = new Float32Array(size * size);
+  let minLuma = 1;
+  let maxLuma = 0;
+  for (let i = 0; i < size * size; i++) {
+    const idx = i * 4;
+    const value =
       (source[idx]! * 0.299 +
         source[idx + 1]! * 0.587 +
         source[idx + 2]! * 0.114) /
-      255
-    );
-  };
-  const pixels = new Uint8Array(size * size * 4);
+      255;
+    lumas[i] = value;
+    if (value < minLuma) minLuma = value;
+    if (value > maxLuma) maxLuma = value;
+  }
+  const luma = (x: number, y: number) =>
+    lumas[((y + size) % size) * size + ((x + size) % size)]!;
+  const span = Math.max(0.05, maxLuma - minLuma);
+  const bumpPixels = new Uint8Array(size * size * 4);
+  const detailPixels = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const dx = (luma(x + 1, y) - luma(x - 1, y)) * strength;
       const dy = (luma(x, y + 1) - luma(x, y - 1)) * strength;
       const length = Math.hypot(dx, dy, 1);
       const idx = (y * size + x) * 4;
-      pixels[idx] = Math.round(((-dx / length) * 0.5 + 0.5) * 255);
-      pixels[idx + 1] = Math.round(((-dy / length) * 0.5 + 0.5) * 255);
-      pixels[idx + 2] = Math.round(((1 / length) * 0.5 + 0.5) * 255);
-      pixels[idx + 3] = 255;
+      bumpPixels[idx] = Math.round(((-dx / length) * 0.5 + 0.5) * 255);
+      bumpPixels[idx + 1] = Math.round(((-dy / length) * 0.5 + 0.5) * 255);
+      bumpPixels[idx + 2] = Math.round(((1 / length) * 0.5 + 0.5) * 255);
+      bumpPixels[idx + 3] = 255;
+      // Remap luminance to [0.62, 1.0] so surface detail reads clearly without muddying hues.
+      const normalized = (lumas[y * size + x]! - minLuma) / span;
+      const shade = Math.round((0.62 + normalized * 0.38) * 255);
+      detailPixels[idx] = shade;
+      detailPixels[idx + 1] = shade;
+      detailPixels[idx + 2] = shade;
+      detailPixels[idx + 3] = 255;
     }
   }
-  const bump = RawTexture.CreateRGBATexture(
-    pixels,
-    size,
-    size,
-    scene,
-    true,
-    false,
-  );
-  bump.wrapU = Texture.WRAP_ADDRESSMODE;
-  bump.wrapV = Texture.WRAP_ADDRESSMODE;
-  return bump;
+  const wrap = (texture: BaseTexture) => {
+    texture.wrapU = Texture.WRAP_ADDRESSMODE;
+    texture.wrapV = Texture.WRAP_ADDRESSMODE;
+    return texture;
+  };
+  return {
+    bump: wrap(
+      RawTexture.CreateRGBATexture(bumpPixels, size, size, scene, true, false),
+    ),
+    detail: wrap(
+      RawTexture.CreateRGBATexture(
+        detailPixels,
+        size,
+        size,
+        scene,
+        true,
+        false,
+      ),
+    ),
+  };
 }
 
 function getCachedTexture(scene: Scene, key: TextureKey): CachedTexture {
@@ -372,7 +462,8 @@ function getCachedTexture(scene: Scene, key: TextureKey): CachedTexture {
     sceneCaches.set(scene, cache);
     scene.onDisposeObservable.addOnce(() => {
       for (const entry of cache!.values()) {
-        entry.albedo.dispose();
+        entry.albedo?.dispose();
+        entry.detail?.dispose();
         entry.bump?.dispose();
       }
       cache!.clear();
@@ -381,14 +472,11 @@ function getCachedTexture(scene: Scene, key: TextureKey): CachedTexture {
   const existing = cache.get(key);
   if (existing) return existing;
   const { url, bumpStrength } = TEXTURE_DEFS[key];
-  const albedo = new Texture(url, scene, false, false);
-  albedo.wrapU = Texture.WRAP_ADDRESSMODE;
-  albedo.wrapV = Texture.WRAP_ADDRESSMODE;
   const entry: CachedTexture = {
-    albedo,
-    ready: buildNormalMap(scene, url, bumpStrength)
-      .then((bump) => {
+    ready: buildSurfaceMaps(scene, url, bumpStrength)
+      .then(({ bump, detail }) => {
         entry.bump = bump;
+        entry.detail = detail;
       })
       .catch(() => {}),
   };
@@ -419,21 +507,30 @@ export function applyModelSurfaceTextures(
     configured.add(material);
     const cached = getCachedTexture(scene, spec.key);
     if (spec.tint) {
+      if (!cached.albedo) {
+        const albedo = new Texture(
+          TEXTURE_DEFS[spec.key].url,
+          scene,
+          false,
+          false,
+        );
+        albedo.wrapU = Texture.WRAP_ADDRESSMODE;
+        albedo.wrapV = Texture.WRAP_ADDRESSMODE;
+        cached.albedo = albedo;
+      }
       material.albedoTexture = cached.albedo;
       material.albedoColor = Color3.FromArray(spec.tint).toLinearSpace();
     }
     if (spec.metallic !== undefined) material.metallic = spec.metallic;
     if (spec.roughness !== undefined) material.roughness = spec.roughness;
-    if (cached.bump) {
-      material.bumpTexture = cached.bump;
-    } else {
-      pending.push(
-        cached.ready.then(() => {
-          if (!scene.isDisposed && cached.bump)
-            material.bumpTexture = cached.bump;
-        }),
-      );
-    }
+    const applyDerived = () => {
+      if (scene.isDisposed) return;
+      if (cached.bump) material.bumpTexture = cached.bump;
+      if (spec.detailAlbedo && cached.detail)
+        material.albedoTexture = cached.detail;
+    };
+    if (cached.bump || cached.detail) applyDerived();
+    else pending.push(cached.ready.then(applyDerived));
   }
   return Promise.all(pending).then(() => {});
 }

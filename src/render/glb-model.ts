@@ -86,7 +86,7 @@ export async function loadContainer<T>(
   });
   try {
     const prepared = prepare(assets);
-    void applyModelSurfaceTextures(scene, assets.meshes);
+    await applyModelSurfaceTextures(scene, assets.meshes);
     return { assets, prepared };
   } catch (error) {
     assets.dispose();

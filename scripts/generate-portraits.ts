@@ -259,6 +259,7 @@ const STUDIO_HTML = `<!doctype html>
       }
 
       await applyModelSurfaceTextures(scene, visible);
+      await scene.whenReadyAsync();
 
       let min = new Vector3(Infinity, Infinity, Infinity);
       let max = new Vector3(-Infinity, -Infinity, -Infinity);
