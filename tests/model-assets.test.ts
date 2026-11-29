@@ -451,3 +451,31 @@ test("Demolition infantry carries a distinct launcher within Trooper selection b
   }
   expect(geometry[1]).not.toEqual(geometry[0]);
 });
+
+test("infantry separate armor, cloth body, and Circle skin materials for texturing", async () => {
+  const scene = testScene();
+  for (const [id, expectSkin] of [
+    ["arc-scout", false],
+    ["circle-wayfinder", true],
+  ] as const) {
+    const model = BASE_CONTENT.presentation[id]!.model!;
+    if (!("glb" in model)) throw new Error(`Expected generated GLB for ${id}`);
+    const asset = await loadSkinnedActorAppearance(scene, {
+      ...model.glb,
+      url: glbDataUrl(model.glb.url),
+    });
+    const instance = asset.instantiate(id, 0);
+    const materials = new Set(
+      instance.root
+        .getChildMeshes()
+        .map((mesh) => mesh.material?.name)
+        .filter((name): name is string => !!name),
+    );
+    expect(materials.has(`${id}-armor`)).toBe(true);
+    expect(materials.has(`${id}-body`)).toBe(true);
+    expect(materials.has(`${id}-owner`)).toBe(true);
+    expect(materials.has(`${id}-skin`)).toBe(expectSkin);
+    instance.dispose();
+    asset.dispose();
+  }
+});

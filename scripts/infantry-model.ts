@@ -2030,14 +2030,28 @@ function buildInfantry(
     joints.set(label, joint);
   }
 
-  // glTF colors are linear. A vertex-colored body, the glowing visor, and
-  // owner markings that sessions recolor keep each soldier to three draws.
+  // glTF colors are linear. Separate cloth/body, armor/metal, smooth skin,
+  // glowing visor, and owner markings let each surface take its own texture.
   const palette = { ...recipe.palette, dark: DARK, metal: METAL };
   const linear = (color: Vec3) => new Color3(...color).toLinearSpace();
   const body = new PBRMaterial(`${name}-body`, scene);
   body.albedoColor = Color3.White();
   body.metallic = 0;
-  body.roughness = 0.7;
+  body.roughness = 0.78;
+  const armor = new PBRMaterial(`${name}-armor`, scene);
+  armor.albedoColor = Color3.White();
+  armor.metallic = 0.25;
+  armor.roughness = 0.55;
+  let skinMaterial: PBRMaterial | undefined;
+  const getSkin = () => {
+    if (!skinMaterial) {
+      skinMaterial = new PBRMaterial(`${name}-skin`, scene);
+      skinMaterial.albedoColor = Color3.White();
+      skinMaterial.metallic = 0;
+      skinMaterial.roughness = 0.62;
+    }
+    return skinMaterial;
+  };
   const visor = new PBRMaterial(`${name}-visor`, scene);
   visor.albedoColor = Color3.White();
   visor.emissiveColor = linear(palette.visor).scale(0.35);
@@ -2047,6 +2061,14 @@ function buildInfantry(
   owner.albedoColor = linear(palette.owner);
   owner.metallic = 0;
   owner.roughness = 0.6;
+
+  const materialFor = (finish: Finish) => {
+    if (finish === "visor") return visor;
+    if (finish === "owner") return owner;
+    if (finish === "armor" || finish === "metal") return armor;
+    if (finish === "skin") return getSkin();
+    return body;
+  };
 
   // Parts are authored in model space, then ride their joint.
   for (const {
@@ -2061,7 +2083,7 @@ function buildInfantry(
   } of parts) {
     const mesh = place(SHAPES[shape](scene, label), {
       parent: root,
-      material: finish === "visor" ? visor : finish === "owner" ? owner : body,
+      material: materialFor(finish),
       position,
       rotation: [tiltX, 0, tiltZ],
       scaling: size,
