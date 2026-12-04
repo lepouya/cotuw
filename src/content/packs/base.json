@@ -3235,6 +3235,14 @@
         "url": "assets/audio/medical-service.wav",
         "loop": true
       },
+      "ui-click": {
+        "url": "assets/audio/ui-click.wav",
+        "loop": false
+      },
+      "ui-confirm": {
+        "url": "assets/audio/ui-confirm.wav",
+        "loop": false
+      },
       "command-accepted": {
         "url": "assets/audio/command-accepted.wav",
         "loop": false
@@ -3467,6 +3475,20 @@
         "cooldown": 0,
         "voices": 1,
         "priority": 0
+      },
+      "ui-click": {
+        "clips": ["ui-click"],
+        "gain": 0.42,
+        "cooldown": 0.04,
+        "voices": 3,
+        "priority": 4
+      },
+      "ui-confirm": {
+        "clips": ["ui-confirm"],
+        "gain": 0.48,
+        "cooldown": 0.06,
+        "voices": 2,
+        "priority": 4
       },
       "command-accepted": {
         "clips": ["command-accepted"],
@@ -3703,6 +3725,16 @@
       }
     },
     "events": {
+      "ui.click": [
+        {
+          "cue": "ui-click"
+        }
+      ],
+      "ui.confirm": [
+        {
+          "cue": "ui-confirm"
+        }
+      ],
       "command.accepted": [
         {
           "cue": "command-accepted"

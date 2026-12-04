@@ -12,6 +12,8 @@ play together with music and cues. The page also ships in the browser build.
 
 ## Inventory
 
+- `ui-click` and `ui-confirm` provide short menu and HUD tones for controls
+  and primary actions.
 - `command-accepted` and `command-invalid`: short rising and falling synth
   signals for committed command results.
 - `rifle-1`, `rifle-2`, and `rifle-3`: percussive rifle reports with different

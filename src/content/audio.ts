@@ -7,7 +7,7 @@ import {
   isRecord,
 } from "../simulation/validation";
 
-/** All playback shares this voice budget. */
+/** Each audio scene's playback shares this voice budget. */
 export const AUDIO_VOICE_LIMIT = 24;
 const MAX_STEP_DELAY = 60;
 const MAX_SEQUENCE_STEPS = AUDIO_VOICE_LIMIT;

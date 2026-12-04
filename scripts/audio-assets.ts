@@ -2,6 +2,8 @@
 export const AUDIO_SAMPLE_RATE = 32_000;
 
 export const SOUND_ASSETS = {
+  "ui-click": { seconds: 0.08, label: "UI button click", peak: 0.45 },
+  "ui-confirm": { seconds: 0.14, label: "UI primary confirm", peak: 0.52 },
   "command-accepted": { seconds: 0.25, label: "Command accepted" },
   "command-invalid": { seconds: 0.38, label: "Invalid action" },
   "rifle-1": { seconds: 0.65, label: "Trooper rifle · variant 1" },
@@ -553,6 +555,37 @@ const SOUND_RECIPES: Record<SoundId, (target: Mix) => void> = {
         0.12 * sine(72, t) +
         (0.5 + 0.5 * Math.cos(TAU * 2 * t)) ** 8 *
           (0.45 * sine(240, t) + 0.2 * sine(690, t) + 0.1 * sine(1110, t)),
+    );
+  },
+  "ui-click": (target) => {
+    voice(
+      target,
+      0,
+      0.065,
+      (t) =>
+        Math.min(1, t / 0.003) *
+        Math.exp(-48 * t) *
+        (0.55 * sine(740, t) + 0.3 * sine(1480, t) + 0.15 * sine(2220, t)),
+    );
+  },
+  "ui-confirm": (target) => {
+    voice(
+      target,
+      0,
+      0.075,
+      (t) =>
+        Math.min(1, t / 0.003) *
+        Math.exp(-36 * t) *
+        (0.55 * sine(660, t) + 0.25 * sine(1320, t)),
+    );
+    voice(
+      target,
+      0.032,
+      0.095,
+      (t) =>
+        Math.min(1, t / 0.003) *
+        Math.exp(-28 * t) *
+        (0.55 * sine(880, t) + 0.22 * sine(1760, t)),
     );
   },
   "command-accepted": (target) => {

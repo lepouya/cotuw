@@ -1,7 +1,7 @@
 # Gameplay audio
 
-Open **Options** on the title screen or in the in-game **Menu** for master,
-sound, and music volume sliders and mute icons. Master volume defaults to 50%
+Open **Options → Audio** from the title screen or the in-game **Menu** for
+master, sound, and music volume sliders and mute icons. Master defaults to 50%
 and scales both buses without changing their levels.
 Preferences are saved on this device, outside mission saves; invalid saved
 values restore the defaults. Icon buttons have accessible names, pressed
@@ -9,6 +9,9 @@ states, and action tooltips. A click, tap, or key press unlocks playback.
 Missing files or blocked audio leave gameplay available. World sounds stop
 while paused; music continues. Exiting or replacing a mission releases its
 voices. Loading restores current loops without replaying events.
+Menu and HUD controls play the global `ui.click` event, or `ui.confirm` for
+primary actions, on the sound bus. On devices with vibration support, those
+controls give haptic feedback when reduced motion is off.
 
 ## Content assignments
 
@@ -131,7 +134,7 @@ registration in the [asset inventory](audio-assets.md).
   audible emitters slots first, then the nearest others, within each cue's
   voice limit and a total budget of 12. Selection never bypasses fog or range.
   Cues without a loaded variant do not reserve loop slots.
-  Aliased states share a cue loop on the same object. All playback shares a
+  Aliased states share a cue loop on the same object. Each scene has a
   24-voice budget. A higher priority cue replaces the lowest priority one-shot
   below it only after playback succeeds. Mission results outrank routine
   player feedback.
@@ -139,7 +142,8 @@ registration in the [asset inventory](audio-assets.md).
   loops. Nonspatial one-shot feedback remains audible through pause or object
   removal after its visible trigger. Hidden objects cannot trigger it. Disposal
   cancels voices, deferred steps, and ready subscriptions. The application
-  mixer reuses decoded assets across mission loads and restarts.
+  keeps a separate scene for UI feedback and reuses decoded audio assets across
+  mission loads and restarts.
 
 Circle buildings and the Briar Ram take wooden impacts and sound their
 destruction. Healers and Artificers loop their own service patterns. Circle
