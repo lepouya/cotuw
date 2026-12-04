@@ -42,10 +42,10 @@ function moveHint({ paused, boxMode }: SidebarState, subject: string) {
 }
 
 function supportHint(state: SidebarState) {
-  if (state.paused) return "Resume the mission to issue support orders.";
+  if (state.paused) return "Resume to issue support orders.";
   if (state.boxMode) return "Turn off Box select to prioritize recovery.";
   if (state.additiveMode) return "Turn off Add units to prioritize recovery.";
-  return "Tap or click a damaged eligible unit to prioritize it.";
+  return "Tap or click a damaged unit this unit can help.";
 }
 
 export function createSidebarSelection(
@@ -262,8 +262,7 @@ export function createSidebarSelection(
     return `${action} ${nameFor(target.definitionId)}`;
   };
   const infoOf = (actor: ObservedActor | undefined, state: SidebarState) => {
-    if (!actor)
-      return "Choose a unit or building on the map, or a field unit in Units.";
+    if (!actor) return "Select a unit or building on the map, or open Units.";
     const relation = state.relationTo(actor);
     const description = presentations.get(actor.definitionId)?.description;
     if (relation !== "own")

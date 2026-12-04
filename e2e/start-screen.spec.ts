@@ -77,6 +77,7 @@ forEachProfile([...PROFILES, DESKTOP_WINDOW_PROFILE], (profile) => {
 
       await press("open-options");
       await expect(page.locator("#game-menu-title")).toHaveText("Options");
+      await press("options-tab-audio");
       const slider = page.locator("#audio-master-volume");
       await expect(slider).toHaveValue("50");
       await slider.scrollIntoViewIfNeeded();
@@ -105,7 +106,7 @@ forEachProfile([...PROFILES, DESKTOP_WINDOW_PROFILE], (profile) => {
       await press("new-mission");
       await expect(page.locator("#mission-introduction")).toBeFocused();
       await expect(page.locator("#choose-circle")).toContainText(
-        "Circle introduction. Grow a living base",
+        "Grow a living Circle grove",
       );
       await expect(page.locator("#choose-circle")).not.toContainText(
         /development|pending/i,
@@ -202,7 +203,7 @@ test(
     await page.keyboard.press(tab);
     await expect(page.locator("#open-options")).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.locator("#audio-master-volume")).toBeFocused();
+    await expect(page.locator("#graphics-render-scale")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.locator("#new-mission")).toBeFocused();
     await page.keyboard.press(tab);

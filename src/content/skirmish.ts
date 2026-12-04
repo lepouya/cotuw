@@ -52,7 +52,7 @@ export const SKIRMISH_OPENINGS = deepFreeze({
     resource: "lifebloom",
     stockpile: 150,
     briefing:
-      "Train a Cultivator and grow a Conservatory to start gathering Lifebloom. Spread Cultivators across the home sites. Grow a Musterhall early and rally Sentinels near the workers to intercept raids, then destroy the rival base.",
+      "Train a Cultivator, grow a Conservatory, and spread workers across home sites. Grow a Musterhall early and rally Sentinels near the workers to hold off raids. Destroy the rival base to win.",
   },
 } satisfies Record<SkirmishFaction, FactionOpening>);
 

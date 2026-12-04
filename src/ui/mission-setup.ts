@@ -20,14 +20,14 @@ const FACTION_DESCRIPTIONS: Record<
   Record<SkirmishFaction, string>
 > = {
   introduction: {
-    arc: "ARC introduction. Establish a base, gather Materials, and train a force to clear the wolf den.",
+    arc: "Establish an ARC base, gather Materials, and clear the wolf den.",
     circle:
-      "Circle introduction. Grow a living base, cultivate Lifebloom, and raise an army.",
+      "Grow a living Circle grove, cultivate Lifebloom, and clear the wolf den.",
   },
   skirmish: {
-    arc: "Command ARC against a Circle base. Expand, defend your Harvesters, and destroy the rival base.",
+    arc: "Command ARC against a Circle base. Expand, protect Harvesters, and destroy the enemy.",
     circle:
-      "Lead the Circle against an ARC base. Spread cultivation, raise defenders, and destroy the rival base.",
+      "Lead the Circle against an ARC base. Balance cultivation, hold off raids, and destroy the enemy.",
   },
 };
 

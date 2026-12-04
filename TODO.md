@@ -214,6 +214,8 @@ challenge, pacing, and useful choices.
 - [ ] **1.67** Triage external findings into tasks, incorporate fixes, and
   retest affected paths. Resolve recurring progression blockers; give
   remaining findings an explicit priority and disposition.
+  - [x] Refine introduction prompts, add graphics preferences and menu
+    feedback, and handle production previews at map edges.
 - [ ] **1.68** Complete regression coverage for actor ownership, resource
   isolation, command authority, information boundaries, recovery,
   cultivation, objectives, metrics, AI save/load, and clock-batching

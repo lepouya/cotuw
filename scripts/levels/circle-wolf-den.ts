@@ -41,13 +41,13 @@ export const CIRCLE_WOLF_DEN = createWolfDenScenario({
   ],
   name: "Circle introduction",
   briefing: {
-    label: "Circle of Repose · Cultivation",
+    label: "Circle of Repose · Introduction",
     title: "Restore the grove, Guide",
     description:
-      "Grow a base, gather Lifebloom, and train Sentinels. Defeat all six wolves to win.",
+      "Grow a grove, cultivate Lifebloom, and defeat all six wolves.",
     goalsHeading: "Establish your grove",
     goalsNote:
-      "One worker per site gives steady income. Move workers to the other site if a reserve runs low.",
+      "One Cultivator per site gives steady income. Rotate workers if a site runs low.",
     rules: `${LIFEBLOOM} Lifebloom · Worker-tended growth · Renewable sites · Protect your Heartgrove`,
   },
   goals: [
@@ -76,49 +76,49 @@ export const CIRCLE_WOLF_DEN = createWolfDenScenario({
     {
       id: "circle-opening",
       title: "Welcome, Guide",
-      text: `Select your Heartgrove, open Units, and train a Cultivator (${costOf("circle-cultivator")} Lifebloom). Then select the Cultivator and grow a Conservatory from Buildings (${costOf("circle-conservatory")} Lifebloom). Protect the Heartgrove while you build an army to clear the wolves.`,
+      text: `Select your Heartgrove, open Units, and train a Cultivator (${costOf("circle-cultivator")} Lifebloom). Then select the Cultivator and grow a Conservatory (${costOf("circle-conservatory")} Lifebloom) from Buildings. Protect your Heartgrove while you raise a force.`,
       trigger: { kind: "actor", definitionId: "circle-heartgrove" },
     },
     {
       id: "circle-tending",
       title: "Tending growth",
-      text: "Keep the Cultivator beside the building until it finishes growing. Moving or stopping the worker pauses growth. To resume, select a Cultivator and click the unfinished building. Your Heartgrove grows one building at a time.",
+      text: "Keep a Cultivator tending the building until it finishes. Moving or stopping the worker pauses growth. Select a Cultivator and choose an unfinished building to resume. Your Heartgrove grows one building at a time.",
       trigger: { kind: "placement", definitionId: "circle-conservatory" },
     },
     {
       id: "circle-cultivation",
       title: "Cultivating Lifebloom",
-      text: `Select the Cultivator and choose Gather Near Lifebloom. It carries ${cargo} Lifebloom to a Conservatory and repeats. One worker per site is sustainable. Two or more workers strain a site, and crowding it further makes it go dormant until it recovers. Select a site to see its reserve.`,
+      text: `Select the Cultivator and choose Gather Near Lifebloom. It carries ${cargo} Lifebloom to a Conservatory and returns for more. One worker per site is sustainable. Crowding strains sites and can make them go dormant. Select a site to check its reserve.`,
       trigger: { kind: "actor", definitionId: "circle-conservatory" },
     },
     {
       id: "circle-dormancy",
       title: "Resting the land",
-      text: `A site your workers use is running low. Below ${percent(slowBelow, capacity)}% reserve, cultivation slows. At ${percent(dormantBelow, capacity)}% the site goes dormant. Workers deliver their cargo and wait until the site reopens at ${percent(recoverAt, capacity)}%. Assign a Cultivator to the other site to keep gathering while this one recovers.`,
+      text: `A worked site is running low. Below ${percent(slowBelow, capacity)}% reserve, gathering slows; at ${percent(dormantBelow, capacity)}%, the site goes dormant until it recovers to ${percent(recoverAt, capacity)}%. Move your Cultivator to another site while it rests.`,
       trigger: { kind: "site-strain" },
     },
     {
       id: "circle-army",
       title: "Gather your expedition",
-      text: "Train Sentinels at the Musterhall to fight. Wayfinders scout farther but cannot attack. Select your Sentinels, choose Attack Move, and click a destination. Follow the southern path to the lone wolf, then cross the ridge to the den. Gift boxes along the route grant Lifebloom when a unit walks over them.",
+      text: "Train Sentinels at the Musterhall. Wayfinders scout farther but cannot attack. Select Sentinels, choose Attack Move, and select a destination. Follow the southern path to the lone wolf, then cross the ridge to the den. Units collect gift crates on contact.",
       trigger: { kind: "actor", definitionId: "circle-musterhall" },
     },
     {
       id: "circle-healer",
       title: "Healers",
-      text: "Idle Healers mend nearby wounded troops and workers. Select a Healer and click a wounded unit to heal it first. Healers cannot attack or mend Briar Rams; Artificers repair those.",
+      text: "Idle Healers mend nearby wounded troops and workers. Select a Healer, then choose a wounded unit to prioritize it. Healers cannot attack. Assign Artificers to repair Briar Rams.",
       trigger: { kind: "actor", definitionId: "circle-healer" },
     },
     {
       id: "circle-thornspire",
       title: "Thornspires",
-      text: `A Thornspire is a tough living defense with short range and heavy shots (${costOf("circle-thornspire")} Lifebloom). A Cultivator tends it like any building; it fires at hostiles once fully grown.`,
+      text: `Thornspires are sturdy, short-range defenses with heavy shots (${costOf("circle-thornspire")} Lifebloom). A Cultivator must tend one until it finishes growing.`,
       trigger: { kind: "placement", definitionId: "circle-thornspire" },
     },
     {
       id: "circle-nursery",
       title: "Construct Nursery",
-      text: `The Nursery grows Briar Rams (${costOf("circle-briar-ram")} Lifebloom) and trains Artificers (${costOf("circle-artificer")} Lifebloom) in its own queue. Rams batter buildings but fare poorly against troops, so escort them with Sentinels. Artificers repair Rams.`,
+      text: `The Nursery grows Briar Rams (${costOf("circle-briar-ram")} Lifebloom) and trains Artificers (${costOf("circle-artificer")} Lifebloom). Rams smash buildings but struggle against troops. Escort them with Sentinels and repair them with Artificers.`,
       trigger: { kind: "actor", definitionId: "circle-construct-nursery" },
     },
   ],
@@ -130,12 +130,12 @@ export const CIRCLE_WOLF_DEN = createWolfDenScenario({
   protection: {
     id: "protect-heartgrove",
     label: "Protect the Heartgrove",
-    directive: "Its destruction ends this introductory mission in defeat.",
+    directive: "Losing it ends the mission in defeat.",
   },
   directions: {
     loneWolf:
-      "Follow the southern path with Sentinels; keep the unarmed Wayfinder out of reach.",
-    den: "Cross the ridge south of the split summit, then follow the path south between the den teeth. Bring Sentinels together against the pack.",
+      "Follow the southern path with Sentinels. Keep Wayfinders out of reach.",
+    den: "Cross the ridge south of the split summit, then head south between the den teeth. Bring your Sentinels together against the pack.",
   },
   crossingLoot: (tile, index) => ({
     id: `circle-gift-${index + 1}`,
