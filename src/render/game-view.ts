@@ -12,6 +12,7 @@ import type { GameLighting, LightingConfig } from "./lighting";
 export type GameViewOptions = {
   clearColor: Color3;
   lighting: LightingConfig;
+  hardwareScaling?: (devicePixelRatio: number) => number;
 };
 
 export type GameView = {
@@ -26,14 +27,19 @@ export type GameView = {
 export function createGameView(
   canvas: HTMLCanvasElement,
   map: TerrainMap,
-  { clearColor, lighting: lightingConfig }: GameViewOptions,
+  {
+    clearColor,
+    lighting: lightingConfig,
+    hardwareScaling = (ratio) => 1 / ratio,
+  }: GameViewOptions,
 ): GameView {
   const lifetime = createLifetime();
   try {
-    // Render at device pixels for HiDPI; camera and pointer math stay in CSS px.
-    const engine = lifetime.own(
-      new Engine(canvas, true, { adaptToDeviceRatio: true }),
-    );
+    const engine = lifetime.own(new Engine(canvas, true));
+    const pixelRatio = () =>
+      canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1;
+    let scaling = hardwareScaling(pixelRatio());
+    engine.setHardwareScalingLevel(scaling);
     const scene = lifetime.own(new Scene(engine));
     scene.clearColor = Color4.FromColor3(clearColor);
 
@@ -47,7 +53,12 @@ export function createGameView(
     const camera = createStrategyCamera(scene, canvas, map);
     const lighting = createLighting(scene, lightingConfig);
     engine.runRenderLoop(() => {
-      if (canvasSize.takeChange()) {
+      const nextScaling = hardwareScaling(pixelRatio());
+      const resized = canvasSize.takeChange();
+      if (nextScaling !== scaling) {
+        scaling = nextScaling;
+        engine.setHardwareScalingLevel(scaling);
+      } else if (resized) {
         engine.resize();
       }
       scene.render();

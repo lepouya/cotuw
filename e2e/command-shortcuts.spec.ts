@@ -100,6 +100,7 @@ test(
   async ({ page }) => {
     await page.goto("/");
     await page.locator("#open-options").click();
+    await page.locator("#options-tab-keyboard").click();
     const layout = page.getByLabel("Keyboard layout");
     const rebind = page.getByRole("button", { name: /^Rebind Open Buildings/ });
     const status = page.locator(".keyboard-status");
@@ -159,6 +160,7 @@ test(
     );
     await page.locator("#open-menu").click();
     await page.locator("#open-options").click();
+    await page.locator("#options-tab-keyboard").click();
     await expect(layout).toHaveValue("azerty");
     await page.keyboard.press("KeyA");
     await expect(layout).toBeVisible();

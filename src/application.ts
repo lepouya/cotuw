@@ -1,3 +1,4 @@
+import type { GraphicsPreferences } from "./ui/graphics-preferences";
 import type { KeyboardBindings } from "./ui/keyboard-preferences";
 import { createMenuMusic } from "./audio/menu-music";
 import { cssColor } from "./color";
@@ -84,6 +85,7 @@ export type ApplicationOptions = {
   minimap: HTMLCanvasElement;
   audio: AudioMixer;
   keyboard?: KeyboardBindings;
+  graphics?: GraphicsPreferences;
   /** Each mission mounts its sidebar into this root. */
   sidebarRoot: HTMLElement;
   cameraControls: Pick<CameraControls, "bind">;
@@ -111,6 +113,7 @@ export function createApplication({
   minimap,
   audio,
   keyboard,
+  graphics,
   sidebarRoot,
   cameraControls,
   dialogs,
@@ -355,6 +358,7 @@ export function createApplication({
         mission: next,
         audio,
         keyboard,
+        graphics,
         startPaused: loaded,
         aiOverlay,
         onMenu: () => {

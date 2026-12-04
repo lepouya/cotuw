@@ -192,7 +192,28 @@ test("selects a constructed building and freezes idle equipment when disabled", 
   );
   await page.locator("#tab-buildings").click();
   await page.locator("#tab-goals").click();
-  await page.locator("#animate-building").uncheck();
+  await page.locator("#open-menu").click();
+  await page.locator("#open-options").click();
+  const scale = page.locator("#graphics-render-scale");
+  const graphicsAnimations = page.locator("#graphics-building-animations");
+  await graphicsAnimations.uncheck();
+  await scale.selectOption("medium");
+  await page.evaluate(() => {
+    // Simulate moving the window to a higher-density display.
+    Object.defineProperty(window, "devicePixelRatio", { value: 2 });
+    window.dispatchEvent(new Event("resize"));
+  });
+  const hardwareScaling = () =>
+    page.evaluate(async () => {
+      const { gameScene } = await import("/e2e/harness.ts");
+      return gameScene().getEngine().getHardwareScalingLevel();
+    });
+  await expect.poll(hardwareScaling).toBe(1);
+  await scale.selectOption("high");
+  await expect.poll(hardwareScaling).toBe(0.5);
+  await page.locator("#cancel-options").click();
+  await page.locator("#resume-mission").click();
+  await expect(page.locator("#animate-building")).not.toBeChecked();
   const angle = () =>
     page.evaluate(async () => {
       const { gameScene } = await import("/e2e/harness.ts");
@@ -218,6 +239,9 @@ test("selects a constructed building and freezes idle equipment when disabled", 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("#animate-building")).toBeEnabled();
   await expect.poll(angle).not.toEqual(reduced);
+  await page.locator("#open-menu").click();
+  await page.locator("#open-options").click();
+  await expect(graphicsAnimations).toBeChecked();
 });
 
 forEachProfile([PHONE_PROFILE], () => {

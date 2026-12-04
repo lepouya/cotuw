@@ -1,3 +1,4 @@
+import { SOUND_ASSETS } from "../scripts/audio-assets";
 import { expect, test } from "./fixtures";
 import { MissionDriver } from "./mission-driver";
 import { forEachProfile, PROFILES } from "./profiles";
@@ -84,6 +85,7 @@ forEachProfile(PROFILES, (profile) => {
       await activate(page.locator("#open-menu"), profile.touch);
       await expect(page.locator("#menu-audio")).toBeHidden();
       await activate(page.locator("#open-options"), profile.touch);
+      await activate(page.locator("#options-tab-audio"), profile.touch);
       await expect(page.locator("#audio-status")).toHaveAttribute(
         "data-audio-state",
         "ready",
@@ -186,16 +188,31 @@ test(
     });
     const mission = new MissionDriver(page);
     await mission.opening({ dismissGuide: false });
-    // The New mission press unlocks audio, so only music may start yet.
+    const uiDurations: number[] = [
+      SOUND_ASSETS["ui-click"].seconds,
+      SOUND_ASSETS["ui-confirm"].seconds,
+    ];
+    // The opening guide is still active, so gameplay sounds have yet to play.
     expect(
-      await page.evaluate(() =>
-        window.audioStarts.filter(
-          (voice) => !voice.loop || voice.duration !== 48,
-        ),
+      await page.evaluate(
+        (ui) =>
+          window.audioStarts.filter(({ loop, duration }) =>
+            loop ? duration !== 48 : !ui.includes(duration),
+          ),
+        uiDurations,
       ),
     ).toEqual([]);
     await mission.explanation("Welcome, Commander");
     await mission.press("#open-menu");
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (duration) =>
+            window.audioStarts.some((voice) => voice.duration === duration),
+          SOUND_ASSETS["ui-click"].seconds,
+        ),
+      )
+      .toBe(true);
     await expect
       .poll(() =>
         page.evaluate(() =>

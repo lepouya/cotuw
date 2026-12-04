@@ -118,6 +118,12 @@ import type { ActorAnimationState } from "./render/actor";
 import type { ObservedActor } from "./simulation/owner-view";
 import type { TileCoord } from "./simulation/grid";
 import type { BuildingPlacementControls } from "./ui/building-placement";
+import {
+  createGraphicsPreferences,
+  hardwareScalingLevel,
+} from "./ui/graphics-preferences";
+import type { GraphicsPreferences } from "./ui/graphics-preferences";
+import { bindBuildingAnimationControl } from "./ui/building-animation-control";
 import type { ViewStyle } from "./content/content-pack";
 import { createAlertTracker } from "./ui/mission-alerts";
 import type { MissionAlert } from "./ui/mission-alerts";
@@ -215,6 +221,7 @@ export type GameSessionControls = BuildingPlacementControls &
     onPopup?: (popup: ScenarioPopup) => void;
     remove?: HTMLButtonElement;
     animate?: HTMLInputElement;
+    graphics?: GraphicsPreferences;
     cameraControls?: Pick<CameraControls, "bind">;
     /** Lets Backquote cycle a diagnostics panel through the mission's AI owners. */
     aiOverlay?: boolean;
@@ -259,7 +266,12 @@ export async function createGameSession(
     delete canvas.dataset[probe];
   canvas.dataset.difficulty = mission.scenario.setup?.difficulty ?? "normal";
   const map = createSessionMap(missionTerrain(mission), content.terrain);
-  const view = createGameView(canvas, map, viewOptions(content.view));
+  const graphics = controls.graphics ?? createGraphicsPreferences();
+  const view = createGameView(canvas, map, {
+    ...viewOptions(content.view),
+    hardwareScaling: (ratio) =>
+      hardwareScalingLevel(graphics.settings().renderScale, ratio),
+  });
   try {
     return await assembleGameSession(
       canvas,
@@ -267,6 +279,7 @@ export async function createGameSession(
       controls,
       map,
       view,
+      graphics,
     );
   } catch (error) {
     try {
@@ -284,6 +297,7 @@ async function assembleGameSession(
   controls: GameSessionControls,
   map: TerrainMap,
   view: GameView,
+  graphics: GraphicsPreferences,
 ): Promise<GameSession> {
   const { mission } = controls;
   const { content, definitions } = mission;
@@ -1062,13 +1076,11 @@ async function assembleGameSession(
     placement.cancelGesture();
   });
   input.select(undefined);
-  if (controls.animate) controls.animate.checked = !reducedMotion();
-  const syncAnimationControl = () => {
-    const reduced = reducedMotion();
-    if (controls.animate && controls.animate.disabled !== reduced)
-      controls.animate.disabled = reduced;
-  };
-  syncAnimationControl();
+  if (controls.animate) {
+    lifetime.defer(
+      bindBuildingAnimationControl(controls.animate, graphics, motionQuery),
+    );
+  }
   let idleSeconds = 0;
   let pickupSeconds = 0;
   let previousFrameTime = performance.now();
@@ -1268,8 +1280,6 @@ async function assembleGameSession(
   observeAlerts();
   // Weighted clip seeks must precede Babylon's animation evaluation.
   const renderObserver = view.scene.onBeforeAnimationsObservable.add(() => {
-    // Polled rather than evented: the query can change before its event fires.
-    syncAnimationControl();
     loop.advance();
     audioScene.update();
     // Hostiles can leave vision without any fog change, so check every tick.
@@ -1298,7 +1308,8 @@ async function assembleGameSession(
     const frameTime = performance.now();
     const frameSeconds = (frameTime - previousFrameTime) / 1000;
     previousFrameTime = frameTime;
-    if (!reducedMotion() && (controls.animate?.checked ?? true)) {
+    const graphicsSettings = graphics.settings();
+    if (!reducedMotion() && graphicsSettings.buildingAnimations) {
       idleSeconds += frameSeconds;
     }
     if (!reducedMotion()) pickupSeconds += frameSeconds;
@@ -1308,7 +1319,7 @@ async function assembleGameSession(
     combatEffects.update(frameSeconds);
     frameEffects.update(frameSeconds);
     updateWrecks(frameSeconds);
-    birds.update(frameSeconds);
+    birds.update(frameSeconds, graphicsSettings.ambientWildlife);
     const services = player.services();
     const working = new Set([
       ...player.workingIds(),
@@ -1323,7 +1334,10 @@ async function assembleGameSession(
         workPaused: !playing,
       }),
     );
-    contactShadows.update(shown, actorViews.groundPosition);
+    contactShadows.update(
+      graphicsSettings.contactShadows ? shown : [],
+      actorViews.groundPosition,
+    );
     serviceEffects.update(
       extractServiceEffects(services, player.shownActor, drawn),
       playing ? frameSeconds : 0,

@@ -1,6 +1,6 @@
 import { formatElapsed } from "../format-time";
 import { createElement, mountFeature } from "./dom";
-import { bindTabNavigation } from "./tab-navigation";
+import { createTabPanels } from "./tab-navigation";
 import markup from "./match-summary.html?raw";
 import "./match-summary.css";
 
@@ -185,42 +185,40 @@ function chart(
 export function createMatchSummary(root: HTMLElement) {
   return mountFeature(root, markup, ({ lifetime, signal, element }) => {
     const content = element("match-summary");
-    const panels = [element("summary-overview"), element("summary-graphs")];
-    const tabs = [
-      element<HTMLButtonElement>("summary-tab-overview"),
-      element<HTMLButtonElement>("summary-tab-graphs"),
-    ];
-    const select = (selected: number) => {
-      tabs.forEach((tab, index) => {
-        const active = index === selected;
-        tab.setAttribute("aria-selected", String(active));
-        tab.tabIndex = active ? 0 : -1;
-        panels[index]!.hidden = !active;
-      });
-    };
-    tabs.forEach((tab, index) =>
-      tab.addEventListener("click", () => select(index), { signal }),
+    const overviewPanel = element("summary-overview");
+    const summaryTabs = createTabPanels(
+      element("summary-tabs"),
+      [
+        {
+          tab: element<HTMLButtonElement>("summary-tab-overview"),
+          panel: overviewPanel,
+        },
+        {
+          tab: element<HTMLButtonElement>("summary-tab-graphs"),
+          panel: element("summary-graphs"),
+        },
+      ],
+      signal,
     );
-    bindTabNavigation(element("summary-tabs"), tabs, select, signal);
     const legend = element("summary-legend");
     const charts = element("summary-charts");
     let chartListeners: AbortController | undefined;
     lifetime.defer(() => chartListeners?.abort());
     return {
       content,
-      selectedTab: () => tabs.find((tab) => tab.tabIndex === 0) ?? null,
+      selectedTab: summaryTabs.selectedTab,
       /** Shows a summary from its Overview tab, or hides an absent one. */
       show(summary: MatchSummary | undefined) {
         chartListeners?.abort();
         chartListeners = undefined;
         content.hidden = !summary;
         if (!summary) {
-          panels[0]!.replaceChildren();
+          overviewPanel.replaceChildren();
           legend.replaceChildren();
           charts.replaceChildren();
           return;
         }
-        panels[0]!.replaceChildren(...overview(summary));
+        overviewPanel.replaceChildren(...overview(summary));
         legend.replaceChildren(
           ...summary.owners.map(({ label, color }, index) =>
             createElement(
@@ -241,7 +239,7 @@ export function createMatchSummary(root: HTMLElement) {
             chart(graph, summary.owners, summary.seconds, controller.signal),
           ),
         );
-        select(0);
+        summaryTabs.select(0);
       },
     };
   });

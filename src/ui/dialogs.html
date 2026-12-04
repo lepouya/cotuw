@@ -12,8 +12,65 @@
   <p id="game-menu-description"></p>
   <div id="menu-summary"></div>
   <section id="options-panel" hidden aria-label="Options">
-    <div id="menu-audio"></div>
-    <div id="menu-keyboard"></div>
+    <div
+      id="options-tabs"
+      class="options-tabs"
+      role="tablist"
+      aria-label="Options sections"
+    >
+      <button
+        id="options-tab-graphics"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="options-panel-graphics"
+      >
+        Graphics
+      </button>
+      <button
+        id="options-tab-audio"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="options-panel-audio"
+        tabindex="-1"
+      >
+        Audio
+      </button>
+      <button
+        id="options-tab-keyboard"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="options-panel-keyboard"
+        tabindex="-1"
+      >
+        Key bindings
+      </button>
+    </div>
+    <div
+      id="options-panel-graphics"
+      role="tabpanel"
+      aria-labelledby="options-tab-graphics"
+    >
+      <div id="menu-graphics"></div>
+    </div>
+    <div
+      id="options-panel-audio"
+      role="tabpanel"
+      aria-labelledby="options-tab-audio"
+      hidden
+    >
+      <div id="menu-audio"></div>
+    </div>
+    <div
+      id="options-panel-keyboard"
+      role="tabpanel"
+      aria-labelledby="options-tab-keyboard"
+      hidden
+    >
+      <div id="menu-keyboard"></div>
+    </div>
     <button id="cancel-options" type="button">Back</button>
   </section>
   <div id="game-menu-actions" class="action-row">

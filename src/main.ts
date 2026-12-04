@@ -7,9 +7,11 @@ import { errorMessage } from "./errors";
 import { isTextEntry, worldKeyboardAvailable } from "./render/input-focus";
 import { createCameraControls } from "./ui/camera-controls";
 import { createDialogs } from "./ui/dialogs";
+import { deviceGraphicsPreferences } from "./ui/graphics-preferences";
 import { deviceKeyboardPreferences } from "./ui/keyboard-preferences";
 import { createNotifications } from "./ui/notifications";
 import { createTopBar } from "./ui/top-bar";
+import { attachUiFeedback } from "./ui/ui-feedback";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -19,12 +21,15 @@ const missionLoading = byId("mission-loading");
 
 const notifications = createNotifications(byId("mission-alerts"));
 const audio = createAudioMixer();
+attachUiFeedback(document, audio);
 const keyboard = deviceKeyboardPreferences(window);
+const graphics = deviceGraphicsPreferences();
 // Dialog and top bar actions run only after the application below exists.
 const dialogs = createDialogs(byId("game-dialogs"), {
   version,
   audio,
   keyboard,
+  graphics,
   mission: () => app.session(),
   focusWorld: () => canvas.focus({ preventScroll: true }),
   notify: notifications.message,
@@ -55,6 +60,7 @@ const app = createApplication({
   minimap: byId<HTMLCanvasElement>("minimap"),
   audio,
   keyboard,
+  graphics,
   sidebarRoot: byId("game-sidebar"),
   cameraControls: createCameraControls(byId("camera-controls")),
   dialogs,

@@ -17,9 +17,10 @@ The title screen offers **New mission**, **Load**, **Options**, and **Exit**.
 New mission lets you choose Introduction or Skirmish, ARC or Circle, and Easy,
 Normal, or Hard. Introductions take you through each faction's wolf-den
 mission. Skirmish pits you against the other faction's AI from either start.
-Options provides audio controls and keyboard layout and rebinding. Preferences
-persist on this device. Leaving a mission through **Main menu** returns to the
-title screen. Exit closes the desktop app; browsers show a close-tab message.
+Options provides graphics and audio controls, keyboard layouts, and key
+rebinding. Preferences persist on this device. Leaving a mission through
+**Main menu** returns to the title screen. Exit closes the desktop app;
+browsers show a close-tab message.
 
 For ARC, follow the in-game guides. Build a Materials Refinery
 and its Harvester, gather Materials, then build a Field Barracks and train

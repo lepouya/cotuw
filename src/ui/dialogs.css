@@ -185,6 +185,26 @@
   grid-column: 1 / -1;
 }
 
+.options-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.options-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.options-tabs [aria-selected="true"] {
+  color: #f4e4b5;
+  border-color: #d5b373;
+  box-shadow: inset 0 -2px #d5b373;
+  background: #2d433e;
+  font-weight: 700;
+}
+
 #game-version {
   margin-top: 1.25rem;
 }

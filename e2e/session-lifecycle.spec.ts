@@ -60,7 +60,7 @@ test(
       "could not start",
     );
     await page.locator("#open-options").click();
-    await expect(page.locator("#audio-master-volume")).toBeFocused();
+    await expect(page.locator("#graphics-render-scale")).toBeFocused();
     expect(
       reported.some((message) => message.includes("Sidebar cleanup failed")),
     ).toBe(true);

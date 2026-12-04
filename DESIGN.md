@@ -573,7 +573,7 @@ The [M1 checklist](TODO.md) tracks implementation of these ownership rules.
 
 - Normal launch opens a title screen with New mission, Load, Options, and Exit.
   No mission runs until the player starts or loads one. Options shares the
-  in-game audio settings. Main menu releases the current mission and returns
+  in-game settings. Main menu releases the current mission and returns
   to this screen. Exit closes the desktop app; browsers show a close-tab
   message. The title screen shows the game version.
   The title and mission loading screens share a frontier valley illustration
@@ -743,9 +743,14 @@ The [M1 checklist](TODO.md) tracks implementation of these ownership rules.
   Escape opens the menu after closing contextual UI, canceling active world
   tools, ending camera modes, and clearing selection. In the menu, Escape backs
   out of a panel, then closes the menu, preserving whether the mission was
-  paused. An available continue action, such as Resume, leads the menu. Audio
-  settings open from Options, on the title screen and in missions. Mission
-  menus name the difficulty, including right after loading a save.
+  paused. An available continue action, such as Resume, leads the menu. Options
+  opens on Graphics, with tabs for Audio and Key bindings. Graphics
+  preferences apply immediately and persist on the device. Render scale uses
+  device pixels up to 2×, 1× CSS pixels, or 0.75× CSS pixels. Contact shadows,
+  ambient wildlife, and building idle animations can be toggled independently.
+  Goals shares the idle animation toggle. System reduced motion pauses idle
+  animation without changing the saved preference. Mission menus name the
+  difficulty, including right after loading a save.
 - The minimap is north-up, distinguishes explored terrain from current vision,
   respects detection, supports camera navigation, and accepts commands only in
   an explicit command mode.

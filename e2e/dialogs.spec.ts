@@ -349,6 +349,7 @@ test(
     });
     await expect(page.locator("#game-menu-status")).toHaveText("");
     await page.locator("#open-options").click();
+    await page.locator("#options-tab-audio").click();
     const { unlocks } = await harnessState(page);
     await page.locator("#audio-sound-mute").click();
     expect(await harnessState(page)).toMatchObject({
@@ -402,11 +403,24 @@ test(
     const audio = page.locator("#menu-audio");
     await expect(audio).toBeHidden();
     await page.locator("#open-options").click();
-    await expect(audio).toBeVisible();
-    await expect(page.locator("#game-menu-title")).toHaveText("Options");
-    await expect(page.locator("#audio-master-volume")).toBeFocused();
-    await page.locator("#cancel-options").click();
+    await expect(page.locator("#menu-graphics")).toBeVisible();
     await expect(audio).toBeHidden();
+    await expect(page.locator("#menu-keyboard")).toBeHidden();
+    await expect(page.locator("#game-menu-title")).toHaveText("Options");
+    await expect(page.locator("#graphics-render-scale")).toBeFocused();
+    await page.locator("#graphics-render-scale").selectOption("medium");
+    await expect(page.locator("#graphics-render-scale")).toHaveValue("medium");
+    await page.locator("#options-tab-graphics").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#options-tab-audio")).toBeFocused();
+    await expect(audio).toBeVisible();
+    await expect(page.locator("#menu-graphics")).toBeHidden();
+    await page.keyboard.press("End");
+    await expect(page.locator("#options-tab-keyboard")).toBeFocused();
+    await expect(page.locator("#menu-keyboard")).toBeVisible();
+    await expect(audio).toBeHidden();
+    await page.locator("#cancel-options").click();
+    await expect(page.locator("#menu-keyboard")).toBeHidden();
     await expect(page.locator("#game-menu-actions")).toBeVisible();
     await page.evaluate(() => {
       const { ui, view } = window.dialogHarness;

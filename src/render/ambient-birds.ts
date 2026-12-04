@@ -75,8 +75,8 @@ export function createAmbientBirdsView(
 ) {
   const inside = (x: number, z: number) =>
     withinBounds({ x, z }, map.worldBounds);
-  let floors = flocks.map((flock) => loopFloor(map, flock));
-  let terrainDirty = false;
+  let floors: number[] = [];
+  let terrainDirty = true;
   const terrainObserver = map.onChangedObservable.add(() => {
     terrainDirty = true;
   });
@@ -95,7 +95,11 @@ export function createAmbientBirdsView(
   };
   return {
     /** `frameSeconds` is real time since the last update. */
-    update: (frameSeconds: number) => {
+    update: (frameSeconds: number, enabled = true) => {
+      if (!enabled) {
+        for (const { instance } of birds) instance.root.setEnabled(false);
+        return;
+      }
       if (terrainDirty) {
         floors = flocks.map((flock) => loopFloor(map, flock));
         terrainDirty = false;

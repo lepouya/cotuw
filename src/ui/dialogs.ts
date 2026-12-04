@@ -1,3 +1,6 @@
+import { createGraphicsOptions } from "./graphics-options";
+import { createGraphicsPreferences } from "./graphics-preferences";
+import type { GraphicsPreferences } from "./graphics-preferences";
 import { createKeyboardOptions } from "./keyboard-options";
 import { createKeyboardPreferences } from "./keyboard-preferences";
 import type { KeyboardPreferences } from "./keyboard-preferences";
@@ -7,6 +10,7 @@ import { mountFeature } from "./dom";
 import { createMatchSummary } from "./match-summary";
 import { createMissionSetup } from "./mission-setup";
 import { createSavePanel } from "./save-panel";
+import { createTabPanels } from "./tab-navigation";
 import markup from "./dialogs.html?raw";
 import "./dialogs.css";
 
@@ -42,6 +46,7 @@ type DialogOptions = SaveOperations & {
   version: string;
   audio: AudioControlDevice;
   keyboard?: KeyboardPreferences;
+  graphics?: GraphicsPreferences;
   /** Returns the same handle throughout a mission for pause restoration. */
   mission: () => DialogMission | undefined;
   focusWorld: () => void;
@@ -102,8 +107,11 @@ function bindDialogs(
   const description = element("game-menu-description");
   const status = element("game-menu-status");
   const actions = element("game-menu-actions");
+  const optionsPanel = element("options-panel");
+  const cancelOptions = element("cancel-options");
   const audioRoot = element("menu-audio");
   const keyboardRoot = element("menu-keyboard");
+  const graphicsRoot = element("menu-graphics");
   const resume = element("resume-mission");
   const version = element("game-version");
   version.textContent = `Prototype demo · v${options.version}`;
@@ -113,6 +121,31 @@ function bindDialogs(
       keyboardRoot,
       options.keyboard ?? createKeyboardPreferences(),
     ),
+  );
+  lifetime.own(
+    createGraphicsOptions(
+      graphicsRoot,
+      options.graphics ?? createGraphicsPreferences(),
+    ),
+  );
+  const optionTabs = createTabPanels(
+    element("options-tabs"),
+    [
+      {
+        tab: element<HTMLButtonElement>("options-tab-graphics"),
+        panel: element("options-panel-graphics"),
+      },
+      {
+        tab: element<HTMLButtonElement>("options-tab-audio"),
+        panel: element("options-panel-audio"),
+      },
+      {
+        tab: element<HTMLButtonElement>("options-tab-keyboard"),
+        panel: element("options-panel-keyboard"),
+      },
+    ],
+    signal,
+    () => keyboard.cancel(),
   );
   const back = () => {
     if (!busy) showPanel("actions");
@@ -156,8 +189,9 @@ function bindDialogs(
     ...savePanel.panels,
     ...setupPanel.panels,
     options: {
-      content: element("options-panel"),
-      focus: () => audioRoot.querySelector("input"),
+      content: optionsPanel,
+      focus: () =>
+        optionTabs.activePanel().querySelector("input, select, button"),
       title: "Options",
       description: "",
     },
@@ -222,8 +256,7 @@ function bindDialogs(
       HTMLInputElement | HTMLButtonElement
     >("button, input")) {
       // Settings remain available during busy work.
-      if (audioRoot.contains(control) || keyboardRoot.contains(control))
-        continue;
+      if (optionsPanel.contains(control) && control !== cancelOptions) continue;
       control.disabled =
         busy ||
         !view ||
@@ -370,7 +403,10 @@ function bindDialogs(
   click("exit-mission", () => void perform(options.exitToTitle));
   click("quit-game", () => void perform(options.quit));
   click("return-to-title", options.showTitle);
-  click("open-options", () => showPanel("options"));
+  click("open-options", () => {
+    optionTabs.select(0);
+    showPanel("options");
+  });
   click("cancel-options", back);
   click("load-mission", () => {
     showPanel("load");

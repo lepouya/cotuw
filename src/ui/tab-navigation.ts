@@ -27,3 +27,44 @@ export function bindTabNavigation(
     { signal },
   );
 }
+
+type TabPanelEntry = {
+  tab: HTMLButtonElement;
+  panel: HTMLElement;
+};
+
+/** Manages tab selection, panel visibility, click, and keyboard navigation. */
+export function createTabPanels(
+  list: HTMLElement,
+  entries: readonly [TabPanelEntry, ...TabPanelEntry[]],
+  signal: AbortSignal,
+  onSelect?: (index: number) => void,
+) {
+  let activeIndex = 0;
+  const select = (index: number) => {
+    const changed = activeIndex !== index;
+    activeIndex = index;
+    for (const [i, { tab, panel }] of entries.entries()) {
+      const selected = i === index;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      panel.hidden = !selected;
+    }
+    if (changed) onSelect?.(index);
+  };
+  for (const [index, { tab }] of entries.entries()) {
+    tab.addEventListener("click", () => select(index), { signal });
+  }
+  bindTabNavigation(
+    list,
+    entries.map(({ tab }) => tab),
+    select,
+    signal,
+  );
+  select(0);
+  return {
+    select,
+    activePanel: () => entries[activeIndex]!.panel,
+    selectedTab: () => entries[activeIndex]!.tab,
+  };
+}

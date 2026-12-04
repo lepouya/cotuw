@@ -76,10 +76,11 @@ cover module interfaces, private DOM, asynchronous work, and cleanup.
 - `ui/mission-setup.ts` owns faction/difficulty choice and emits `start`.
   Panels supply content, opening focus, and optional replacement text.
   `ui/mission-result.ts` supplies shared result text and actions.
-- `ui/audio-controls.ts` and `ui/keyboard-options.ts` own settings markup,
-  binding, and CSS. Dialogs keep both mounted across menus and mission resets.
-  Bootstrap owns the mixer and keyboard preferences. Both settings features
-  use `ui/device-preferences.ts` for device storage.
+- Audio, graphics, and keyboard features own their options controls. Dialogs
+  keep the tabs mounted across menus and mission resets. Bootstrap owns the
+  mixer, graphics preferences, and keyboard preferences. Settings use
+  `ui/device-preferences.ts` for device storage. `ui/settings-store.ts`
+  provides schema-validated, observable settings for new preference sets.
 
 ## Sidebar and mission controls
 
