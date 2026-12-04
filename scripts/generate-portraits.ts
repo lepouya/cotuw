@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import type { Browser } from "playwright";
 import { createServer } from "vite";
 
 import type { BakedPortraitId } from "../src/ui/actor-portrait.ts";
@@ -16,8 +17,9 @@ type CameraPreset = {
 
 type PortraitSpec = CameraPreset & {
   id: BakedPortraitId;
-  glb: string;
   faction: "arc" | "circle";
+  /** Renders this actor's model; otherwise the actor naming this portrait. */
+  actor?: string;
 };
 
 const PORT = 4181;
@@ -43,102 +45,79 @@ const INFANTRY: CameraPreset = {
 };
 
 const portrait = (
-  glb: string,
   faction: "arc" | "circle",
   camera: CameraPreset,
-  overrides?: Partial<CameraPreset>,
-): Omit<PortraitSpec, "id"> => ({ glb, faction, ...camera, ...overrides });
+  overrides?: Partial<Omit<PortraitSpec, "id" | "faction">>,
+): Omit<PortraitSpec, "id"> => ({ faction, ...camera, ...overrides });
 
 /** A render recipe for every baked portrait the sidebar shows. */
 const RECIPES: Record<BakedPortraitId, Omit<PortraitSpec, "id">> = {
   // ARC buildings & vehicles
-  headquarters: portrait("models/command-center.glb", "arc", ARC_BUILDING, {
+  headquarters: portrait("arc", ARC_BUILDING, {
+    actor: "arc-command-center-prototype",
     alpha: 1.05,
     beta: 1.05,
   }),
-  refinery: portrait("models/refinery.glb", "arc", ARC_BUILDING, {
+  refinery: portrait("arc", ARC_BUILDING, {
+    actor: "arc-materials-refinery",
     alpha: 1.0,
   }),
-  "arc-field-barracks": portrait("models/barracks.glb", "arc", ARC_BUILDING),
-  "arc-relay-station": portrait("models/relay.glb", "arc", ARC_BUILDING, {
+  "arc-field-barracks": portrait("arc", ARC_BUILDING),
+  "arc-relay-station": portrait("arc", ARC_BUILDING, {
     beta: 1.08,
     radiusScale: 1.26,
   }),
-  "arc-sentry-turret": portrait("models/sentry.glb", "arc", ARC_BUILDING, {
+  "arc-sentry-turret": portrait("arc", ARC_BUILDING, {
     alpha: 0.92,
     beta: 1.08,
     radiusScale: 1.22,
   }),
-  harvester: portrait("models/harvester.glb", "arc", {
-    alpha: 0.88,
-    beta: 1.12,
-    radiusScale: 1.2,
-  }),
-  // ARC infantry
-  "arc-trooper": portrait("actors/arc-trooper.glb", "arc", INFANTRY),
-  "arc-scout": portrait("actors/arc-scout.glb", "arc", INFANTRY),
-  "arc-medic": portrait("actors/arc-medic.glb", "arc", INFANTRY),
-  "arc-mechanic": portrait("actors/arc-mechanic.glb", "arc", INFANTRY),
-  "arc-demolition-trooper": portrait(
-    "actors/arc-demolition-trooper.glb",
+  harvester: portrait(
     "arc",
-    INFANTRY,
-    { radiusScale: 1.24 },
+    { alpha: 0.88, beta: 1.12, radiusScale: 1.2 },
+    { actor: "arc-harvester" },
   ),
+  // ARC infantry
+  "arc-trooper": portrait("arc", INFANTRY),
+  "arc-scout": portrait("arc", INFANTRY),
+  "arc-medic": portrait("arc", INFANTRY),
+  "arc-mechanic": portrait("arc", INFANTRY),
+  "arc-demolition-trooper": portrait("arc", INFANTRY, { radiusScale: 1.24 }),
   // Circle buildings & vehicles
-  "circle-heartgrove": portrait(
-    "models/circle-heartgrove.glb",
-    "circle",
-    CIRCLE_BUILDING,
-    { alpha: 1.12, beta: 1.16, radiusScale: 1.3 },
-  ),
-  "circle-conservatory": portrait(
-    "models/circle-conservatory.glb",
-    "circle",
-    CIRCLE_BUILDING,
-    { alpha: 1.05, beta: 1.08, radiusScale: 1.24 },
-  ),
-  "circle-musterhall": portrait(
-    "models/circle-musterhall.glb",
-    "circle",
-    CIRCLE_BUILDING,
-    { beta: 1.12, radiusScale: 1.34 },
-  ),
-  "circle-construct-nursery": portrait(
-    "models/circle-construct-nursery.glb",
-    "circle",
-    CIRCLE_BUILDING,
-    { radiusScale: 1.34 },
-  ),
-  "circle-thornspire": portrait(
-    "models/circle-thornspire.glb",
-    "circle",
-    CIRCLE_BUILDING,
-    { alpha: 1.05, beta: 1.18, radiusScale: 1.54, targetYOffset: 0.04 },
-  ),
-  "circle-briar-ram": portrait("models/circle-briar-ram.glb", "circle", {
+  "circle-heartgrove": portrait("circle", CIRCLE_BUILDING, {
+    alpha: 1.12,
+    beta: 1.16,
+    radiusScale: 1.3,
+  }),
+  "circle-conservatory": portrait("circle", CIRCLE_BUILDING, {
+    alpha: 1.05,
+    beta: 1.08,
+    radiusScale: 1.24,
+  }),
+  "circle-musterhall": portrait("circle", CIRCLE_BUILDING, {
+    beta: 1.12,
+    radiusScale: 1.34,
+  }),
+  "circle-construct-nursery": portrait("circle", CIRCLE_BUILDING, {
+    radiusScale: 1.34,
+  }),
+  "circle-thornspire": portrait("circle", CIRCLE_BUILDING, {
+    alpha: 1.05,
+    beta: 1.18,
+    radiusScale: 1.54,
+    targetYOffset: 0.04,
+  }),
+  "circle-briar-ram": portrait("circle", {
     alpha: 0.85,
     beta: 1.14,
     radiusScale: 1.22,
   }),
   // Circle infantry
-  "circle-cultivator": portrait(
-    "actors/circle-cultivator.glb",
-    "circle",
-    INFANTRY,
-  ),
-  "circle-sentinel": portrait("actors/circle-sentinel.glb", "circle", INFANTRY),
-  "circle-wayfinder": portrait(
-    "actors/circle-wayfinder.glb",
-    "circle",
-    INFANTRY,
-  ),
-  "circle-healer": portrait("actors/circle-healer.glb", "circle", INFANTRY),
-  "circle-artificer": portrait(
-    "actors/circle-artificer.glb",
-    "circle",
-    INFANTRY,
-  ),
+  "circle-cultivator": portrait("circle", INFANTRY),
+  "circle-sentinel": portrait("circle", INFANTRY),
+  "circle-wayfinder": portrait("circle", INFANTRY),
+  "circle-healer": portrait("circle", INFANTRY),
+  "circle-artificer": portrait("circle", INFANTRY),
 };
 
 const PORTRAITS: readonly PortraitSpec[] = Object.entries(RECIPES).map(
@@ -170,7 +149,6 @@ const STUDIO_HTML = `<!doctype html>
       Vector3,
     } from "@babylonjs/core";
     import "@babylonjs/loaders/glTF";
-    import { packModels } from "/src/content/content-pack.ts";
     import { currentContentPack } from "/src/content/packs.ts";
     import { resolveSurfaces } from "/src/content/surfaces.ts";
     import { applyModelSurfaces } from "/src/render/model-textures.ts";
@@ -216,12 +194,16 @@ const STUDIO_HTML = `<!doctype html>
           ? new Color3(0.45, 0.85, 0.98)
           : new Color3(0.42, 0.95, 0.78);
 
-      const dir = spec.glb.slice(0, spec.glb.lastIndexOf("/") + 1);
-      const file = spec.glb.slice(spec.glb.lastIndexOf("/") + 1);
+      const presentation = spec.actor
+        ? pack.presentation[spec.actor]
+        : Object.values(pack.presentation).find(({ portrait }) => portrait === spec.id);
+      const graphics = presentation?.model?.glb ?? presentation?.building?.glb;
+      if (!graphics) throw new Error(\`No base-pack model for portrait \${spec.id}\`);
+      const slash = graphics.url.lastIndexOf("/");
       const result = await SceneLoader.ImportMeshAsync(
         "",
-        "/assets/" + dir,
-        file,
+        "/" + graphics.url.slice(0, slash + 1),
+        graphics.url.slice(slash + 1),
         scene,
       );
 
@@ -258,11 +240,6 @@ const STUDIO_HTML = `<!doctype html>
         }
       }
 
-      const graphics = packModels(pack).find(
-        ({ url }) => url === "assets/" + spec.glb,
-      );
-      if (!graphics)
-        throw new Error(\`No base-pack model matches assets/\${spec.glb}\`);
       await applyModelSurfaces(
         scene,
         visible,
@@ -329,8 +306,9 @@ const server = await createServer({
 });
 await server.listen();
 
-const browser = await chromium.launch({ channel: "chromium" });
+let browser: Browser | undefined;
 try {
+  browser = await chromium.launch({ channel: "chromium" });
   const page = await browser.newPage({
     viewport: { width: WIDTH, height: HEIGHT },
   });
@@ -363,6 +341,9 @@ try {
   }
   console.log(`Baked ${PORTRAITS.length} portraits into ${OUTPUT_DIR}`);
 } finally {
-  await browser.close();
-  await server.close();
+  try {
+    await browser?.close();
+  } finally {
+    await server.close();
+  }
 }
