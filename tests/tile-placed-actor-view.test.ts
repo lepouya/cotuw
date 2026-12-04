@@ -528,3 +528,39 @@ test("repair badges follow jobs without rebuilding buildings and release their v
   views.dispose();
   expect(scene.materials).not.toContain(activeMaterial);
 });
+
+test("previewing a production building overhanging the map border does not throw", () => {
+  const scene = testScene();
+  const map = new TerrainMap({ width: 6, height: 6, tileSize: 1 });
+  const producer: ActorDefinition = {
+    ...definition,
+    id: "preview-refinery",
+    production: { unitDefinitionIds: ["worker"] },
+  };
+  const views = createTilePlacedActorViewRegistry(
+    scene,
+    map,
+    [producer],
+    new Map([[producer.id, { height: 1, color: [0.3, 0.5, 0.7] }]]),
+    { preview: true },
+  );
+  // Origin on the far edge puts part of the multi-tile footprint outside [0, 6).
+  const offMap = createTilePlacedActor(
+    map,
+    producer,
+    { actorId: "building-preview", origin: { x: 5, z: 5 }, quarterTurns: 0 },
+    "player",
+  );
+  expect(() => views.update([offMap])).not.toThrow();
+  expect(
+    scene.getMeshByName("tile-placed-actor-building-preview-root-exit-arrow"),
+  ).not.toBeNull();
+  const inBounds = createTilePlacedActor(
+    map,
+    producer,
+    { actorId: "building-preview", origin: { x: 2, z: 2 }, quarterTurns: 0 },
+    "player",
+  );
+  expect(() => views.update([inBounds])).not.toThrow();
+  views.dispose();
+});

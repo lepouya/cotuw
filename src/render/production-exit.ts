@@ -18,7 +18,8 @@ export function createProductionExitMarker(
     x: Math.round(Math.sin(facing)),
     z: Math.round(Math.cos(facing)),
   };
-  const points = tiles.map(({ x, z }) => map.tileCenter(x, z));
+  // Previews can overhang the map border, so avoid in-bounds tileCenter checks.
+  const points = tiles.map(({ x, z }) => map.worldPositionAt(x + 0.5, z + 0.5));
   const center = {
     x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
     z: points.reduce((sum, point) => sum + point.z, 0) / points.length,

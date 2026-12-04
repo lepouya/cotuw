@@ -8,6 +8,7 @@ import { groundPoint, groundRing } from "./ground-marker";
 import { isTerrainPickMesh } from "./terrain-mesh";
 import { createTilePlacedActorViewRegistry } from "./tile-placed-actor-view";
 import { createTilePlacedActor } from "../simulation/placement";
+import { withinBounds } from "../simulation/world";
 
 import type { LinesMesh, Scene } from "@babylonjs/core";
 import type { TerrainMap, TileCoord } from "../map";
@@ -85,8 +86,6 @@ export function createPlacementPreview(
       : "";
     const appearance = candidate && appearances.get(candidate.definition.id);
     if (key === modelKey && appearance === shownAppearance) return;
-    modelKey = key;
-    shownAppearance = appearance;
     models.update(
       candidate
         ? [
@@ -99,6 +98,8 @@ export function createPlacementPreview(
           ]
         : [],
     );
+    modelKey = key;
+    shownAppearance = appearance;
   };
   const showOverlay = (candidate: PlacementCandidate | undefined) => {
     const key = candidate
@@ -155,27 +156,29 @@ export function createPlacementPreview(
   return {
     /**
      * The terrain tile under a viewport point. Picking is costly, so it
-     * repeats only after the point, camera, or terrain changes.
+     * repeats only after the point, canvas, camera, or terrain changes.
      */
     tileAt: (point: ScreenPoint) => {
+      const bounds = canvas.getBoundingClientRect();
+      const x = point.clientX - bounds.left;
+      const y = point.clientY - bounds.top;
       const key = JSON.stringify([
-        point.clientX,
-        point.clientY,
+        x,
+        y,
+        bounds.width,
+        bounds.height,
         scene.getTransformMatrix().updateFlag,
         terrainRevision,
       ]);
       if (key === pickKey) return picked;
-      pickKey = key;
-      const bounds = canvas.getBoundingClientRect();
-      const pick = scene.pick(
-        point.clientX - bounds.left,
-        point.clientY - bounds.top,
-        isTerrainPickMesh,
-      );
+      const pick = scene.pick(x, y, isTerrainPickMesh);
       picked =
-        pick?.hit && pick.pickedPoint
+        pick?.hit &&
+        pick.pickedPoint &&
+        withinBounds(pick.pickedPoint, map.worldBounds)
           ? map.tileAtWorldPosition(pick.pickedPoint.x, pick.pickedPoint.z)
           : undefined;
+      pickKey = key;
       return picked;
     },
     /** Shows a candidate, or nothing; unchanged candidates rebuild nothing. */
